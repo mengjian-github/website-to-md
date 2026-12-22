@@ -117,6 +117,34 @@ async function authStart(request) {
   return new Response(null, { status: 302, headers: { Location: "/?sign_in=google_auth_not_configured", "Cache-Control": "no-store" } });
 }
 
+// Free path: hand the page's HTML to the browser, which converts it locally.
+// Same guardrails as the crawler: public http(s) only, robots honoured,
+// bounded bytes and time. No authentication, no rate limit beyond the
+// Worker's own; the conversion itself never leaves the visitor's browser.
+async function fetchPage(request) {
+  let body;
+  try { body = await request.json(); } catch { return json({ error: "bad_request" }, 400); }
+  const url = publicHttpUrl(body?.url);
+  if (!url) return json({ error: "invalid_url" }, 400);
+  let robots = null;
+  try {
+    robots = (await outboundFetch(new URL("/robots.txt", url), request)).text.slice(0, 20000);
+  } catch { /* robots unreadable: crawl the page */ }
+  if (robots && /disallow:\s*\/(\s|$)/im.test(robots) && /user-agent:\s*\*/i.test(robots)) {
+    return json({ error: "robots_not_allowed" }, 403);
+  }
+  try {
+    const page = await outboundFetch(url, request);
+    return json({ html: page.text, finalUrl: page.finalUrl.toString() });
+  } catch (err) {
+    const code = String(err && err.message || err);
+    if (code.includes("too_large")) return json({ error: "too_large" }, 413);
+    if (code.includes("robots")) return json({ error: "robots_not_allowed" }, 403);
+    if (code.includes("private") || code.includes("redirect")) return json({ error: "invalid_url" }, 400);
+    return json({ error: "upstream_unreachable" }, 502);
+  }
+}
+
 async function crawl(request, env) {
   let body;
   try { body = await request.json(); } catch { return json({ error: "invalid_url", detail: "body must be JSON" }, 400); }
@@ -252,6 +280,7 @@ export async function handleApi(request, env, ctx) {
   const route = method + " " + path;
   if (path === "/api/auth/config" && method === "GET") return authConfig();
   if (path.startsWith("/api/auth/google/start")) return authStart(request);
+  if (path === "/api/fetch") return method === "POST" ? fetchPage(request) : json({ error: "method_not_allowed" }, 405);
   if (path === "/api/crawl") return method === "POST" ? crawl(request, env) : json({ error: "method_not_allowed" }, 405);
   if (path === "/api/docs-crawl") return method === "POST" ? doDocsCrawl(request, env, ctx) : json({ error: "method_not_allowed" }, 405);
   if (path.startsWith("/api/docs-crawl/") && method === "GET") return docsJob(request, env, path.slice("/api/docs-crawl/".length));

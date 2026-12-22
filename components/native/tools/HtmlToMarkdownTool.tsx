@@ -107,6 +107,7 @@ export function HtmlToMarkdownTool({ t, title, id }: ToolProps) {
               return;
             }
             setResult(out);
+            setSource(out);
             setView("raw");
             setState("success");
             setStatus({ kind: "ok", text: formatMessage(t.toolStatusDone, { chars: out.length }) });
@@ -129,6 +130,7 @@ export function HtmlToMarkdownTool({ t, title, id }: ToolProps) {
         return;
       }
       setResult(out);
+      setSource(out);
       setView("raw");
       setState("success");
       setStatus({ kind: "ok", text: formatMessage(t.toolStatusDone, { chars: out.length }) });
@@ -223,7 +225,7 @@ export function HtmlToMarkdownTool({ t, title, id }: ToolProps) {
               ? "error"
               : state
       }
-      data-tool-output={state === "success" ? "markdown-output" : undefined}
+      data-tool-output
     >
       <div className="workbench__bar">
         <p className="workbench__title">{title ?? t.toolPanelTitle}</p>
@@ -331,6 +333,7 @@ export function HtmlToMarkdownTool({ t, title, id }: ToolProps) {
         <input
           ref={fileInputRef}
           type="file"
+          data-tool-input="html-source"
           accept=".html,.htm,text/html"
           hidden
           aria-label={t.toolFileAction}
@@ -345,6 +348,7 @@ export function HtmlToMarkdownTool({ t, title, id }: ToolProps) {
         <button
           type="button"
           className="btn btn--primary"
+          data-jtbd-action
           style={{ flex: "1 1 220px", minHeight: 52 }}
           aria-disabled={!ready}
           aria-busy={state === "processing"}
@@ -397,7 +401,9 @@ export function HtmlToMarkdownTool({ t, title, id }: ToolProps) {
             {formatMessage(t.toolOutputEmptyMeta, { chars: result.length })}
           </span>
           {view === "raw" ? (
-            <pre className="md-raw">{result}</pre>
+            <pre className="md-raw" data-tool-output>
+              {result}
+            </pre>
           ) : (
             <MarkdownPreview markdown={result} />
           )}

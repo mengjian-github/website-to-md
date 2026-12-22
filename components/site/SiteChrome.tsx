@@ -3,36 +3,46 @@
 /**
  * The site's header and footer, built on the layout kit's Header / Footer.
  *
- * The header keeps the logo on the left, the page links grouped close together
- * and the account at the right end of one row (chrome contract: SiteHeader /
- * SiteFooter, config.nav with aria-current, config.brandLogo, config.footerGroups,
- * named links and buttons, no duplicate nav). The kit folds the row into one
- * drawer when the header is narrow, so the phone menu is the same markup.
+ * Chrome contract: SiteHeader accepts { config, currentPath } (and defaults to
+ * this site's own config so every page compiles against it), renders
+ * config.nav as the visible header strip with aria-current, paints
+ * config.brandLogo as an <img className="brand-logo"> when it is set, and
+ * SiteFooter renders config.footerGroups so every legal route is linkable.
+ * The kit folds the row into one drawer when the header is narrow, so the
+ * phone menu is the same markup.
  *
- * Every word here comes from lib/ui-strings.ts (this module never writes a
- * sentence inline) and every label from lib/site-config.json's routes.
+ * This site launches free first: no sign-in control and no checkout control
+ * anywhere in the chrome (owner-accounts.md). Every word comes from
+ * lib/ui-strings.ts; every label from lib/site-config.json's routes.
  */
-import { usePathname } from "next/navigation";
 import { Header, Footer } from "@/components/Layout";
-import { AccountArea } from "@/components/AccountArea";
 import { uiStringsFor, type UiStrings } from "@/lib/ui-strings";
-import siteConfig from "@/lib/site-config.json";
+import type { SiteConfig } from "@/lib/site-config";
+import siteConfigJson from "@/lib/site-config.json";
 
-type Config = typeof siteConfig;
+/** The config as written, cast once: the JSON's routeArchetype strings widen
+ * past the Route type, and every route in it is the site's own. */
+const siteConfig = siteConfigJson as unknown as SiteConfig;
 
-/** The nav row: the home link first, then the four top-level tool pages. */
-const ROW_PATHS = ["/", "/html-to-markdown/", "/url-to-markdown/", "/url-to-text/", "/docs-to-markdown/"];
+/** SiteHeader's props: the config every page receives, plus the page it is on. */
+export type SiteHeaderProps = {
+  config?: SiteConfig;
+  currentPath?: string;
+};
+
+/** The paths the header row shows: the config's nav first, then the tool pages. */
+const ROW_PATHS = ["/html-to-markdown/", "/url-to-markdown/", "/url-to-text/", "/docs-to-markdown/"];
 
 /** The label a route shows, from its own navLabel (the config's copy). */
-function labelOf(path: string): string {
-  const route = siteConfig.routes.find((r) => r.path === path);
+function labelOf(config: SiteConfig, path: string): string {
+  const route = config.routes.find((r) => r.path === path);
   return route ? route.navLabel : path;
 }
 
 /** One nav link, marked current on the page it points at. */
-function navLink(href: string, current: string, key: string, t: UiStrings) {
+function navLink(config: SiteConfig, href: string, current: string, key: string, t: UiStrings) {
   const active = current === href;
-  const name = href === "/" ? t.brandHome : labelOf(href);
+  const name = href === "/" ? t.brandHome : labelOf(config, href);
   return (
     <a key={key} href={href} aria-current={active ? "page" : undefined}>
       {name}
@@ -51,15 +61,15 @@ function BrandMark() {
   );
 }
 
-export function SiteHeader() {
-  const t = uiStringsFor(siteConfig.language);
-  const current = usePathname() || "/";
-  const row = ROW_PATHS.map((href, i) => navLink(href, current, `row-${i}`, t));
-  const tools = siteConfig.navGroups?.[0];
+export function SiteHeader({ config = siteConfig, currentPath }: SiteHeaderProps) {
+  const t = uiStringsFor(config.language || "en");
+  const current = currentPath ?? "/";
+  const row = ["/", ...ROW_PATHS].map((href, i) => navLink(config, href, current, `row-${i}`, t));
+  const tools = config.navGroups?.[0];
   const group = tools
     ? {
         label: t.guidesMenu,
-        links: tools.items.map((item, i) => navLink(item.href, current, `group-${i}`, t)),
+        links: tools.items.map((item, i) => navLink(config, item.href, current, `group-${i}`, t)),
       }
     : undefined;
 
@@ -68,28 +78,28 @@ export function SiteHeader() {
       className="site-header"
       brand={
         <a className="site-brand" href="/" data-chrome="brand" aria-label={t.brandHome}>
-          <span className="brand-mark" aria-hidden="true">
-            <BrandMark />
-          </span>
+          {config.brandLogo ? (
+            <img className="brand-logo" src={config.brandLogo} alt="" width={28} height={28} />
+          ) : (
+            <span className="brand-mark" aria-hidden="true">
+              <BrandMark />
+            </span>
+          )}
           <span className="brand-word">Website&nbsp;to&nbsp;MD</span>
         </a>
       }
       links={row}
       group={group}
-      actions={<AccountArea />}
       menuLabel={t.openMenu}
     />
   );
 }
 
-export function SiteFooter() {
-  const t = uiStringsFor(siteConfig.language);
-  const groups = siteConfig.footerGroups ?? [];
+export function SiteFooter({ config = siteConfig }: { config?: SiteConfig }) {
+  const t = uiStringsFor(config.language || "en");
+  const groups = config.footerGroups ?? [];
   return (
-    <Footer
-      className="site-footer"
-      smallprint={siteConfig.footerNote ?? ""}
-    >
+    <Footer className="site-footer" smallprint={config.footerNote}>
       {groups.map((g) => (
         <nav key={g.title} aria-label={g.title} className="footer-col">
           <h2 className="footer-col__title">{g.title}</h2>
