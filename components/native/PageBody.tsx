@@ -62,7 +62,6 @@ export function PageShell({ content, config, tool, toolId, closeHref, closeLabel
   const ui = uiStringsFor("en");
   const closeText = closeLabel && closeLabel in ui ? (ui as unknown as Record<string, string>)[closeLabel] : closeLabel;
   const cfg = config ?? siteConfig;
-  // Page shell: header, one main landmark, footer. JSX balanced.
   return (
     <div id="page">
       <SiteHeader config={cfg} />
@@ -73,13 +72,13 @@ export function PageShell({ content, config, tool, toolId, closeHref, closeLabel
         </div>
         {tool}
         {renderSections(c, { toolId })}
-        {c.faq && c.faq.length > 0 ? (
-          <Faq items={c.faq.map((f) => ({ question: f.question, answer: f.answer }))} />
-        ) : null}
-        {closeHref && closeText ? (
-          <Closing title={closeText} action={<a className="btn btn-primary" href={closeHref}>{closeText}</a>} />
-        ) : null}
       </main>
+      {c.faq && c.faq.length > 0 ? (
+        <Faq items={c.faq.map((f) => ({ question: f.question, answer: f.answer }))} />
+      ) : null}
+      {closeHref && closeText ? (
+        <Closing title={closeText} action={<a className="btn btn-primary" href={closeHref}>{closeText}</a>} />
+      ) : null}
       <SiteFooter config={cfg} />
     </div>
   );
