@@ -1,0 +1,56 @@
+{
+  "title": "Privacy Policy — Website to MD",
+  "description": "How Website to MD handles your HTML, your URLs and your payment data: local conversions stay on your device, crawls send only the URL.",
+  "h1": "Privacy Policy",
+  "heroText": "The short version: the free conversion never leaves your browser, and the paid crawler only ever receives the URL you ask it to fetch. No accounts are created for browsing, and no sensitive input is logged.",
+  "ctas": [
+    {
+      "label": "Read the terms",
+      "href": "/terms/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "on-your-device",
+      "title": "What stays on your device",
+      "body": "Pasted HTML and local .html files are converted in your browser. The file is never uploaded, and neither the input nor the result is sent anywhere. This is why the converter works offline after the page has loaded.",
+      "body2": ""
+    },
+    {
+      "id": "what-cloud-crawls-send",
+      "title": "What a cloud crawl sends",
+      "body": "When you use the paid crawler for a URL or a docs site, the address you ask for is sent to the site's server so it can fetch the page. Addresses are not logged or tracked for profiling. Requests honour robots rules, reject private, local and metadata addresses, and are bounded in time and size."
+    },
+    {
+      "id": "payments",
+      "title": "Payments",
+      "body": "Paid plans are billed through Stripe. Card details go to Stripe, not to this site. See Stripe's own privacy policy for how it handles payment data."
+    },
+    {
+      "id": "your-files",
+      "title": "Your Files",
+      "body": "Files processed in the cloud are uploaded to the operator's own storage. The switch beside the upload control tells you when a conversion runs in the cloud instead of your browser; a cloud conversion keeps the file only while the job runs and deletes it with the job's 2-hour retention window. Nothing is shared, indexed or used for training."
+    },
+    {
+      "id": "questions",
+      "title": "Questions or deletion requests",
+      "body": "Write through the form on the contact page. Say what you want deleted or corrected and it will be done, or answered honestly if the data in question was never stored."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "name": "Privacy Policy — Website to MD",
+    "author": {
+      "@type": "Organization",
+      "name": "Website to MD",
+      "url": "https://websitetomd.com/"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Website to MD",
+      "url": "https://websitetomd.com/"
+    }
+  }
+}

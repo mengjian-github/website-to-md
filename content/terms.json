@@ -1,0 +1,50 @@
+{
+  "title": "Terms of Service — Website to MD",
+  "description": "The terms of use for Website to MD: what the service provides, acceptable use of the crawler, and how paid plans are billed.",
+  "h1": "Terms of Service",
+  "heroText": "These terms cover use of the converter and the paid crawler on websitetomd.com. Using the site means accepting them.",
+  "ctas": [
+    {
+      "label": "Read the privacy policy",
+      "href": "/privacy/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "the-service",
+      "title": "The service",
+      "body": "Website to MD converts HTML and public web pages to Markdown and plain text, run by its owner as an independent site. The free tools are provided as is, without a warranty of fitness for a particular result; check anything you rely on professionally before relying on it."
+    },
+    {
+      "id": "acceptable-use",
+      "title": "Acceptable use",
+      "body": "You may convert material you have the right to convert, and crawl only sites whose robots rules permit it. The service fetches public HTTP(S) pages only: it never bypasses sign-ins, paywalls or access controls, and requests to private, local or metadata addresses are rejected by design. Don't use the site to break the law or a site's own terms, and don't hammer it with automated load."
+    },
+    {
+      "id": "paid-plans",
+      "title": "Paid plans",
+      "body": "Paid plans are billed monthly or yearly through Stripe, at the prices shown on the pricing page. Subscriptions renew until cancelled, and cancelling keeps the plan active until the end of the paid period. Allowances reset each month and do not roll over."
+    },
+    {
+      "id": "liability",
+      "title": "Liability",
+      "body": "To the extent the law allows, the owner is not liable for indirect or consequential loss from using the service, including damage from relying on a conversion output. Nothing here limits liability that cannot be limited by law."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "name": "Terms of Service — Website to MD",
+    "author": {
+      "@type": "Organization",
+      "name": "Website to MD",
+      "url": "https://websitetomd.com/"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Website to MD",
+      "url": "https://websitetomd.com/"
+    }
+  }
+}

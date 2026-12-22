@@ -1,0 +1,58 @@
+{
+  "title": "Contact — Website to MD",
+  "description": "Write to the owner of Website to MD about a wrong result, a missing feature, a billing question or a privacy request.",
+  "h1": "Contact",
+  "heroText": "This site is run by its owner, and the form below reaches them directly. A real message beats a bug report template: tell what you did, what you got, and what you expected.",
+  "ctas": [
+    {
+      "label": "Back to the converter",
+      "href": "/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-to-write",
+      "title": "What to include",
+      "body": "The form keeps your message for the site's owner. A few details make it answerable in one reply instead of three.",
+      "items": [
+        {
+          "title": "A result that looks wrong",
+          "body": "Include the URL you fetched or the HTML you pasted, and the Markdown you expected. That is usually enough to reproduce it."
+        },
+        {
+          "title": "A missing feature",
+          "body": "Say what you were trying to produce. If it fits the tool's job, it goes on the list; if not, you will be told so plainly."
+        },
+        {
+          "title": "A billing question",
+          "body": "Name the plan and the date of the charge. Charges run through Stripe, so include the receipt date from Stripe's email if you have it."
+        },
+        {
+          "title": "A privacy or deletion request",
+          "body": "See the privacy policy first for what is stored; use this form to ask for deletion or correction."
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "What this site cannot help with",
+      "body": "Some requests get a no, and it is cheaper to say so here. The crawler fetches only public HTTP(S) pages and never bypasses a sign-in or a paywall, so pages behind a login are out of scope. Requests to crawl sites whose robots rules disallow it are refused too. And if you do not hold the rights to material you want to republish, that decision is yours to make — the site will not advise on it."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "name": "Contact — Website to MD",
+    "author": {
+      "@type": "Organization",
+      "name": "Website to MD",
+      "url": "https://websitetomd.com/"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Website to MD",
+      "url": "https://websitetomd.com/"
+    }
+  }
+}

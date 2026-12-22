@@ -1,0 +1,26 @@
+{
+  "available": [
+    "/images/entities/home-example-heading.svg",
+    "/images/entities/home-example-list.svg",
+    "/images/entities/home-example-code.svg",
+    "/images/entities/home-example-table.svg",
+    "/images/entities/home-example-image.svg",
+    "/images/entities/home-example-link.svg",
+    "/images/entities/home-example-quote.svg",
+    "/images/entities/home-example-emphasis.svg",
+    "/images/entities/html-you-can-copy-or-a-local-file.svg",
+    "/images/entities/a-public-url-for-one-page.svg",
+    "/images/entities/a-whole-documentation-site.svg",
+    "/images/entities/crawl-pages-per-month.svg",
+    "/images/entities/batch-documentation-crawl-zip-combined-markdown-failure-report.svg",
+    "/images/entities/recurring-page-updates.svg",
+    "/images/entities/metered-api-with-key-rotation.svg",
+    "/images/entities/clean-text-nav.svg",
+    "/images/entities/clean-text-ads.svg",
+    "/images/entities/clean-text-footers.svg",
+    "/images/entities/clean-text-headings.svg",
+    "/images/entities/clean-text-paragraphs.svg",
+    "/images/entities/clean-text-links.svg"
+  ],
+  "missing": []
+}

@@ -1,0 +1,40 @@
+{
+  "title": "Cookie Policy — Website to MD",
+  "description": "How Website to MD uses cookies: what the free converter stores on your device, what sign-in and checkout need, and how to control them.",
+  "h1": "Cookie Policy",
+  "heroText": "",
+  "ctas": [
+    {
+      "label": "Read the privacy policy",
+      "href": "/privacy/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-we-store",
+      "title": "What this site stores",
+      "body": "The free converters run in your browser. Paste or open a local file, and the page you are working on stays on your own device; no account is needed, so the free path sets no identifying cookie. The only things kept on your device are ordinary browser data such as your scroll position and, if your browser caches the page, the page itself, which is why the tool keeps working offline after the first load."
+    },
+    {
+      "id": "sign-in-and-payment",
+      "title": "Sign-in and checkout",
+      "body": "If you buy a plan, the account and payment steps need a small number of session cookies so you stay signed in and your checkout completes securely. Our payment provider sets its own cookies during checkout under its own policy; we do not use them for tracking. Paid plans run through checkout, and crawl_page allowances are tied to the account, never to a cookie on your device."
+    },
+    {
+      "id": "your-choices",
+      "title": "Your choices",
+      "body": "You can clear or block cookies in your browser settings at any time. Blocking them will not affect the free converters, which need none; it may sign you out of a purchased plan. Full details of what reaches our server and what never leaves your device are in the privacy policy."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Cookie Policy",
+    "url": "https://websitetomd.com/cookies/",
+    "publisher": {
+      "@type": "Organization",
+      "name": "Website to MD"
+    }
+  }
+}

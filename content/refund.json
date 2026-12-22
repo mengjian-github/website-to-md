@@ -1,0 +1,50 @@
+{
+  "title": "Refunds and Cancellation — Website to MD",
+  "description": "How to cancel a paid plan or ask for a refund on Website to MD: what happens to your crawl_page allowance, billing dates, and how to reach us.",
+  "h1": "Refunds and cancellation",
+  "heroText": "",
+  "ctas": [
+    {
+      "label": "Request a refund",
+      "href": "/contact/",
+      "primary": true
+    },
+    {
+      "label": "See plans and prices",
+      "href": "/pricing/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "how-to-request",
+      "title": "How to request a refund",
+      "body": "Write to us through the message form on the contact page. Include the email address the plan is billed to, the date of the charge, and one line on what went wrong. If the problem is a result the tool produced — say a table conversion came out wrong or a batch lost pages — include the source url or the input you gave, so we can reproduce it. We review every request and reply; there is no automated refund gate to argue with."
+    },
+    {
+      "id": "cancelling",
+      "title": "Cancelling a plan",
+      "body": "You can cancel at any time. Cancelling stops the next charge; the plan you paid for keeps running, with its full crawl_page allowance, until the end of the period you already paid for. Current plans are Pro at $9 a month for 5000 crawl_page a month and Team at $29 a month for 20000 crawl_page a month, with yearly options at $86 and $290. New customers get a first month at $5, then $9 a month on Pro; cancelling before the first month ends means you pay only the $5."
+    },
+    {
+      "id": "what-refunds-cover",
+      "title": "What refunds cover",
+      "body": "A refund request is judged on its own facts: a charge that should not have happened, a renewal you meant to cancel, or a paid feature that did not work for you. What it does not cover is the free tool. The converters on the site run on your own device and cost nothing, so there is nothing to refund there — if a result disappoints you, tell us through the contact page and we will look at the case, not the invoice. Anything that was never delivered is refunded in full."
+    },
+    {
+      "id": "billing-questions",
+      "title": "Billing questions",
+      "body": "For anything else about a charge — a duplicate payment, a price that changed at renewal, or a card you need to swap — write through the contact form with the billing email and the date of the charge. The [terms of service](/terms/) govern the plans; this page explains how we apply them, and where the two ever seem to differ the terms win."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Refunds and Cancellation",
+    "url": "https://websitetomd.com/refund/",
+    "publisher": {
+      "@type": "Organization",
+      "name": "Website to MD"
+    }
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "title": "Docs to Markdown — Free Batch Documentation Converter",
+  "description": "Convert a whole documentation site to Markdown files in one run. Paste HTML or crawl docs pages, get a ZIP with a source index. Free in your browser.",
+  "h1": "Docs to Markdown",
+  "heroText": "Convert pasted HTML or a local .html file into clean Markdown free, right in your browser — headings, nested lists, fenced code blocks with their language, tables, image alt text and absolute links all kept, nav and scripts stripped. To take a whole docs site at once, the same converter crawls it page by page in the cloud; the price for that is in the FAQ. The site-wide converter lives on the [homepage](/).",
+  "ctas": [
+    {
+      "label": "Convert my HTML",
+      "href": "/docs-to-markdown/",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "tool",
+      "title": "Convert documentation HTML on this page",
+      "body": "This page is the site's converter set up for the kind of HTML documentation ships: long article bodies, numbered procedures, code samples and version tables. Paste your HTML, drop a .html file, or start from the working sample and copy the result as Markdown or download it as a .md file. For a single public page fetched by address, the [URL to Markdown converter](/url-to-markdown/) runs through the site's safe fetch path instead."
+    },
+    {
+      "id": "batch-crawl",
+      "title": "Crawl a docs site page by page",
+      "body": "Give the tool a docs directory or a sitemap.xml and it lists the pages on that same domain, removes duplicates, and converts each one to Markdown under the same fetch limits that protect a single page. You set how many pages one run may take, so a hundred-page manual and a ten-page guide both finish where you expect them to. Pages that fail to fetch are not silently skipped: each run ends with a report naming what it could not reach and why, so you know exactly what your result covers. The crawl runs on the site's server, one page at a time, and robots.txt is honored before any page is fetched. Every page you get back keeps the same structure the single-page converter preserves: headings, nested lists, fenced code blocks, tables and working absolute links, each file traceable to its source URL."
+    },
+    {
+      "id": "zip-and-index",
+      "title": "One ZIP, one combined file",
+      "body": "A finished crawl hands you three things. A ZIP with one .md file per docs page, named so files sort in reading order. A combined Markdown file that appends every page in order under its own heading, so you can paste an entire manual into one document or feed it to an AI assistant as context. And a source index at the top of that combined file listing each page's title and the URL it came from, so a quote can always be traced back. You also get the failure report from the run alongside them. Researchers use the combined file for retrieval and summaries; developers keep the ZIP when their tooling expects one file per page."
+    },
+    {
+      "id": "limits",
+      "title": "What the crawl will not do",
+      "body": "The crawler stays on one domain: it follows your directory or sitemap on the site you name and does not wander to other hosts. It fetches public pages only — addresses behind logins, private networks and non-web schemes are rejected, and there is no credential handling, so it cannot enter a paywalled docs area. Each run is bounded in time and bytes, and the site honors robots.txt, so a server that asks not to be crawled is respected. Input HTML is never executed: the converter parses it and writes Markdown, nothing runs from the page you gave it."
+    }
+  ],
+  "faq": [
+    {
+      "question": "How much does Docs to Markdown cost?",
+      "answer": "Converting pasted HTML or a local file is free on your own device, with no sign-up and no limit. Crawling a docs site sends each page fetch through the site's server, which is what the Pro plan sells: $9 a month for 5,000 crawl pages a month, also available yearly at $86. There is no free crawl allowance."
+    },
+    {
+      "question": "Can it crawl documentation behind a login?",
+      "answer": "No. The crawler fetches public pages only and never takes credentials, so a docs area that requires signing in stays out of reach. Export those pages yourself from the source system and convert them with the paste or file input instead."
+    },
+    {
+      "question": "Does it keep nested lists and code formatting?",
+      "answer": "Yes. Nested lists keep their levels, fenced code blocks keep their language tag so syntax highlighting still works, tables survive as Markdown tables, and image alt text and absolute links are preserved. Navigation bars, ads and scripts are stripped."
+    },
+    {
+      "question": "What happens if some pages fail mid-crawl?",
+      "answer": "The run continues with the pages it can reach and ends with a failure report listing each missed URL and the reason. The ZIP and combined file contain only the pages that converted, and the source index shows exactly which ones you have."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "Docs to Markdown",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Web",
+        "url": "https://websitetomd.com/docs-to-markdown/",
+        "offers": [
+          {
+            "@type": "Offer",
+            "name": "Free",
+            "price": "0",
+            "priceCurrency": "USD"
+          },
+          {
+            "@type": "Offer",
+            "name": "Pro",
+            "price": "9",
+            "priceCurrency": "USD"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How much does Docs to Markdown cost?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Converting pasted HTML or a local file is free on your own device, with no sign-up and no limit. Crawling a docs site is what the Pro plan sells: $9 a month for 5,000 crawl pages a month."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can it crawl documentation behind a login?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. The crawler fetches public pages only and never takes credentials."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does it keep nested lists and code formatting?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Nested lists keep their levels, fenced code blocks keep their language tag, tables survive as Markdown tables, and image alt text and absolute links are preserved."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What happens if some pages fail mid-crawl?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The run continues and ends with a failure report listing each missed URL and the reason."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
