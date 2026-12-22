@@ -36,6 +36,14 @@ export function UrlConvertTool({ mode, t }: UrlConvertToolProps) {
   const trimmed = url.trim();
   const valid = trimmed.length > 0 && /^https?:\/\//i.test(trimmed);
 
+  /** The line under the address box: the waiting state, the invalid address, or the address's own hint. */
+  const inputHint =
+    state === "error" && !valid
+      ? error || (t.crawlInvalid ?? "Enter a full address starting with https://")
+      : valid
+        ? t.crawlHint ?? ""
+        : t.crawlInputHint ?? "The full address, starting with https://";
+
   const convert = useCallback(
     async (pageUrl: string, page: { html: string; finalUrl: string }) => {
       const convertOptions = {
@@ -166,12 +174,17 @@ export function UrlConvertTool({ mode, t }: UrlConvertToolProps) {
   }, [result]);
 
   return (
-    <TrackTask capability={capability} operation="convert" state={state === "done" ? "complete" : state} error={state === "error" ? error : undefined}>
+    <>
+      <TrackTask
+        capability={capability}
+        operation="convert"
+        state={state === "done" ? "complete" : state}
+        error={state === "error" ? error : undefined}
+      />
       <form className="ss-tool" onSubmit={handleSubmit} noValidate>
         <Field
           label={t.crawlInputLabel ?? "Page address"}
-          hint={valid ? undefined : t.crawlInputHint ?? "The full address, starting with https://"}
-          error={state === "error" && !valid ? error : undefined}
+          htmlFor="url-input"
         >
           <input
             className="ss-input"
@@ -187,17 +200,21 @@ export function UrlConvertTool({ mode, t }: UrlConvertToolProps) {
                 setError("");
               }
             }}
-            aria-label={t.crawlInputLabel ?? "Page address"}
+            id="url-input"
+            aria-describedby="url-input-hint"
             placeholder={t.crawlPlaceholder ?? "https://example.com/docs/getting-started"}
           />
+          <p id="url-input-hint" className="ss-hint" role={state === "error" && !valid ? "alert" : undefined}>
+            {inputHint}
+          </p>
         </Field>
 
         <div className="ss-tool-actions">
           <PrimaryAction
             type="submit"
-            state={valid ? "ready" : "not-ready"}
-            data-action="start"
-            working={busy}
+            disabled={!valid || busy}
+            aria-busy={busy}
+            hint={valid ? undefined : t.crawlInputHint ?? "The full address, starting with https://"}
           >
             {busy
               ? t.crawlWorking ?? "Reading the page…"
@@ -263,6 +280,6 @@ export function UrlConvertTool({ mode, t }: UrlConvertToolProps) {
           </div>
         ) : null}
       </form>
-    </TrackTask>
+    </>
   );
 }

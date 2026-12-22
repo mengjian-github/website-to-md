@@ -1,0 +1,23 @@
+# Site memory
+
+<!-- site-memory/1 -->
+
+What this site's agents (the engineer, its repairs, the designer and the maker) decided and learned, so a mistake fixed once stays fixed.
+Every build, repair and design run reads it first. It is your file: edit, add or delete any line, and add sections of your own.
+One line per entry: `- date · what — why: reason (from where)`.
+An owner decision that relays your words reads `- date · intent — owner's words: "…" — examples, not rules: … — why: …`: your words kept verbatim, the intent in one sentence, and what you named only as an example.
+
+## Owner decisions
+_(none yet)_
+
+## Never do
+_(none yet)_
+
+## Product decisions
+- 2026-12-22 · Maker chose build: components/native/tools/UrlConvertTool.tsx type-checks cleanly so `next build` completes and the version can deploy: the three TS2322 prop mismatches at lines 1 — why: The build check shows all three failures are TypeScript TS2322 prop mismatches confined to one file, components/native/tools/UrlConvertTool.tsx lines 169/173/198: the call sites pass props (children, hint, state/working) that the shared com (from run_38e4cbd3-fc6)
+
+## Open issues
+_(none yet)_
+
+## Lessons
+- 2026-12-22 · Native tool JSX must pass only props the shared UI components declare: UrlConvertTool.tsx blocked deploy with TS2322 (children on the status component, hint on the label component, state/working on Button) — read the com — why: ver_38e4cbd3-fc6 never deployed: three prop mismatches failed `next build`'s type check after the engineer's rounds were spent. (from run_38e4cbd3-fc6)

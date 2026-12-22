@@ -1006,13 +1006,6 @@
     "requiresBilling": false
   },
   "publicSalesAllowed": false,
-  "freeFirstLaunch": {
-    "reason": "no_domain",
-    "deferred": [
-      "own_domain",
-      "google_sign_in"
-    ]
-  },
   "runtimePrivacy": {
     "analytics": "aggregate",
     "requiresConsent": false
@@ -1480,6 +1473,13 @@
     }
   ],
   "footerNote": "Website to MD is an independent site run by its owner. Free conversions run on your own device; cloud crawls send only the page address you give them. Estimates and limits are stated as estimates.",
+  "freeFirstLaunch": {
+    "reason": "no_domain",
+    "deferred": [
+      "own_domain",
+      "google_sign_in"
+    ]
+  },
   "analyticsTags": {
     "ga4": "G-Y3LSTLSRZM",
     "clarity": "zx2355b14g",
