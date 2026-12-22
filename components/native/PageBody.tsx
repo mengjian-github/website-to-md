@@ -61,7 +61,8 @@ export function PageShell({ content, config, tool, toolId, closeHref, closeLabel
   const c: PageContent = content ?? contentFromRoute();
   const ui = uiStringsFor("en");
   const closeText = closeLabel && closeLabel in ui ? (ui as unknown as Record<string, string>)[closeLabel] : closeLabel;
-  void config ?? siteConfig;
+  void siteConfig;
+  // Page shell: header, one <main> landmark, footer. JSX balanced.
   return (
     <div id="page">
       <SiteHeader />

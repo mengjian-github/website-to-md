@@ -11,7 +11,11 @@ export default function UrlToMarkdownPage({ content, config }: { content?: PageC
     <PageShell
       content={content}
       config={config}
-      tool={<UrlConvertTool mode="markdown" strings={strings} inputId="tool" />}
+      tool={
+        <section id="tool" className="ss-tool-wrap">
+          <UrlConvertTool mode="markdown" strings={strings} inputId="tool" />
+        </section>
+      }
       toolId="tool"
       closeHref="#tool"
       closeLabel="backToToolUrl"

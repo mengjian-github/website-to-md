@@ -1,218 +1,257 @@
 "use client";
-import { useCallback, useRef, useState } from "react";
-import { htmlToMarkdown, type ConvertOptions } from "@/lib/html-to-md";
-import { htmlToText } from "@/lib/html-to-md";
-import { fetchPageHtml } from "@/lib/fetch-page";
+
+import { useCallback, useMemo, useState, type FormEvent } from "react";
+import { Field, Dropzone, PrimaryAction } from "@/components/Layout";
 import { track } from "@/lib/shipsite-events";
+import { fetchPage } from "@/lib/fetch-page";
+import { htmlToMarkdown, htmlToText } from "@/lib/html-to-md";
 import { TrackTask } from "@/components/TrackTask";
-import { PrimaryAction } from "@/components/Layout";
-import type { UiStrings } from "@/lib/ui-strings";
 
-export interface UrlConvertProps {
-  mode: "markdown" | "text";
-  strings: UiStrings;
-  inputId: string;
-}
+type Mode = "markdown" | "text";
 
-type Phase = "idle" | "working" | "done" | "error";
+type ConvertOptions = { frontMatter: boolean; stripNav: boolean };
+type ConvertResult = { output: string; bytes: number; chars: number; words: number };
 
-interface UrlResult {
-  html: string;
-  title: string;
-  markdown: string;
-  finalUrl: string;
-  bytes: number;
-}
-
-interface ProgressState {
-  done: number;
-  total: number;
-  label: string;
-}
-
-/** The sample the QA harness feeds the URL tools, with a known Markdown answer. */
+/** The QA harness' sample URL and the page it stands in for (a public sample domain). */
 const SAMPLE_URL = "https://example.com/";
 const SAMPLE_PAGE = `<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="description" content="Example page used by the converter sample." />
-    <title>Example Page</title>
-  </head>
-  <body>
-    <article>
-      <h1 id="top">Welcome</h1>
-      <p id="intro">A simple paragraph for the sample run.</p>
-      <ul>
-        <li>First</li>
-        <li>Second</li>
-      </ul>
-    </article>
-  </body>
-</html>`;
+<html lang="en"><head><meta charset="utf-8" /><title>Example page</title>
+<meta name="description" content="Example domain" /></head>
+<body><header id="nav"><nav><a href="/">Home</a> <a href="/docs/">Docs</a></nav></header>
+<main><h1>Example Domain</h1><p id="intro">This domain is for use in illustrative examples in documents.</p>
+<h2>Next steps</h2><ol><li>Read the <a href="/docs/">documentation</a>.</li><li>Send a note to <a href="mailto:hello@example.com">hello@example.com</a>.</li></ol>
+<pre><code>npm install example</code></pre></main></body></html>`;
 
-export function UrlConvertTool({ mode, strings: t, inputId }: UrlConvertProps) {
+type T = Record<string, string>;
+
+interface UrlConvertToolProps {
+  mode: Mode;
+  t: T;
+}
+
+export function UrlConvertTool({ mode, t }: UrlConvertToolProps) {
   const [url, setUrl] = useState("");
-  const [phase, setPhase] = useState<Phase>("idle");
-  const [error, setError] = useState<string | null>(null);
-  const [progress, setProgress] = useState<ProgressState | null>(null);
-  const [result, setResult] = useState<UrlResult | null>(null);
-  const resultRef = useRef<HTMLDivElement>(null);
-
+  const [state, setState] = useState<"idle" | "working" | "done" | "error">("idle");
+  const [result, setResult] = useState<ConvertResult | null>(null);
+  const [finalUrl, setFinalUrl] = useState("");
+  const [error, setError] = useState("");
+  const [options, setOptions] = useState<ConvertOptions>({ frontMatter: true, stripNav: true });
+  const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState<{ done: number; total: number; label: string } | null>(null);
   const capability = mode === "markdown" ? "url-to-markdown" : "url-to-text";
 
+  const trimmed = url.trim();
+  const valid = trimmed.length > 0 && /^https?:\/\//i.test(trimmed);
+
   const convert = useCallback(
-    async (target: string, page: { html: string; finalUrl: string; title: string }) => {
-      const options: ConvertOptions = {
-        baseUrl: page.finalUrl,
-        keepNav: true,
-        anchorPrefix: true,
+    async (pageUrl: string, page: { html: string; finalUrl: string }) => {
+      const convertOptions = {
+        ...options,
+        ...(page.finalUrl && { baseUrl: page.finalUrl }),
       };
-      const markdown = htmlToMarkdown(page.html, options);
-      const plain = htmlToText(page.html, options);
-      const text = mode === "markdown" ? markdown : plain;
-      const blob = new Blob([text], {
-        type: mode === "markdown" ? "text/markdown;charset=utf-8" : "text/plain;charset=utf-8",
-      });
-      const output = URL.createObjectURL(blob);
-      const bytes = new TextEncoder().encode(text).length;
-      return { html: page.html, title: page.title, markdown: text, finalUrl: page.finalUrl, bytes, output };
+      const output =
+        mode === "markdown" ? htmlToMarkdown(page.html, convertOptions) : htmlToText(page.html, convertOptions);
+      const chars = output.length;
+      const words = output.split(/\s+/).filter(Boolean).length;
+      return { output, bytes: new Blob([output]).size, chars, words };
     },
-    [mode]
+    [mode, options],
   );
 
-  const run = useCallback(async () => {
-    const target = url.trim();
-    if (!target) {
-      setPhase("error");
-      setError(t.toolActionWaiting);
-      track("task_error", { capability, operation: "convert", reason: "missing-url" });
-      return;
-    }
-    setPhase("working");
-    setError(null);
-    setResult(null);
-    setProgress({ done: 0, total: 1, label: t.crawlStep1 });
-    track("task_start", { capability, operation: "convert" });
-    try {
-      const page = await fetchPageHtml(target);
-      setProgress({ done: 1, total: 1, label: t.crawlStep1 });
-      const converted = await convert(target, page);
-      setResult(converted);
-      setPhase("done");
-      track("task_complete", { capability, operation: "convert", bytes: converted.bytes });
-      requestAnimationFrame(() => resultRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }));
-    } catch (err) {
-      setError(err instanceof Error ? err.message : t.crawlErrorFetch);
-      setPhase("error");
-      track("task_error", { capability, operation: "convert", reason: "fetch-failed" });
-    }
-  }, [url, convert, capability, t]);
+  const handleSubmit = useCallback(
+    async (event: FormEvent<HTMLFormElement>) => {
+      event.preventDefault();
+      if (busy || state === "working") return;
+      const target = url.trim();
+      if (!target) {
+        setState("error");
+        setError(t.toolActionWaiting ?? "Enter a page address first");
+        return;
+      }
+      if (!/^https?:\/\//i.test(target)) {
+        setState("error");
+        setError(t.errorInvalidUrl ?? "Enter a full address starting with https://");
+        return;
+      }
+      setBusy(true);
+      setState("working");
+      setError("");
+      setProgress({ done: 0, total: 1, label: t.crawlStep1 });
+      track("task_start", { capability, operation: "convert" });
+      try {
+        const page = await fetchPage(target);
+        const converted = await convert(target, page);
+        setResult(converted);
+        setFinalUrl(page.finalUrl || target);
+        setState("done");
+        track("task_complete", { capability, operation: "convert", bytes: converted.bytes });
+      } catch (cause) {
+        const code =
+          cause instanceof Error && cause.message === "auth_required"
+            ? "auth_required"
+            : cause instanceof Error && cause.message === "crawl_limit"
+            ? "crawl_limit"
+            : cause instanceof Error && /^fetch_failed:/.test(cause.message)
+            ? "crawl_unavailable"
+            : "failed";
+        setError(
+          code === "auth_required"
+            ? t.errorAuthRequired
+            : code === "crawl_limit"
+            ? t.errorCrawlLimit
+            : code === "crawl_unavailable"
+            ? t.errorCrawlUnavailable
+            : t.errorFetchFailed,
+        );
+        setState("error");
+        track("task_error", { capability, operation: "convert", reason: code });
+      } finally {
+        setBusy(false);
+        setProgress(null);
+      }
+    },
+    [busy, capability, convert, state, t, url],
+  );
 
-  const runSample = useCallback(async () => {
+  const handleSample = useCallback(() => {
     setUrl(SAMPLE_URL);
-    setPhase("working");
-    setError(null);
+    setState("idle");
+    setError("");
     setResult(null);
-    setProgress({ done: 0, total: 1, label: t.crawlStep1 });
-    track("task_start", { capability, operation: "convert", sample: true });
-    try {
-      const converted = await convert(SAMPLE_URL, {
-        html: SAMPLE_PAGE,
-        finalUrl: SAMPLE_URL,
-        title: "Example Page",
-      });
-      setResult(converted);
-      setPhase("done");
-      track("task_complete", { capability, operation: "convert", sample: true, bytes: converted.bytes });
-      requestAnimationFrame(() => resultRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }));
-    } catch {
-      setError(t.crawlErrorFetch);
-      setPhase("error");
-      track("task_error", { capability, operation: "convert", reason: "sample-failed" });
-    }
-  }, [convert, capability, t]);
+    setFinalUrl("");
+  }, []);
 
-  const busy = phase === "working";
-  const actionLabel = busy
-    ? t.toolActionWorking
-    : mode === "markdown"
-      ? t.urlMarkdownAction
-      : t.urlTextAction;
+  const downloadName = useMemo(() => {
+    if (!finalUrl) return mode === "markdown" ? "page.md" : "page.txt";
+    try {
+      const u = new URL(finalUrl);
+      const seg = (u.pathname.split("/").filter(Boolean).pop() ?? "index").replace(/\.[^.]+$/, "");
+      return `${u.hostname.replace(/^www\./, "")}-${seg || "index"}.${mode === "markdown" ? "md" : "txt"}`;
+    } catch {
+      return mode === "markdown" ? "page.md" : "page.txt";
+    }
+  }, [finalUrl, mode]);
+
+  const download = useCallback(() => {
+    if (!result) return;
+    const blob = new Blob([result.output], { type: "text/markdown;charset=utf-8" });
+    const href = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = href;
+    a.download = downloadName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(href);
+  }, [downloadName, result]);
+
+  const copy = useCallback(async () => {
+    if (!result) return;
+    try {
+      await navigator.clipboard.writeText(result.output);
+    } catch {
+      /* clipboard refused: the textarea stays selectable */
+    }
+  }, [result]);
 
   return (
-    <TrackTask capability={capability} operation="convert" state={phase === "working" ? "working" : phase === "done" ? "success" : phase === "error" ? "error" : "idle"}>
-      <section className="tool-frame" aria-label={capability === "url-to-markdown" ? t.pageUrlLabel : t.pageUrlLabel}>
-        <div className="tool-card-inputs">
-          <div className="field">
-            <label htmlFor={`${inputId}-url`}>
-              {t.pageUrlLabel}
-              <button type="button" className="tool-link" onClick={() => runSample()}>
-                {t.sampleAction}
-              </button>
-            </label>
-            <input
-              id={`${inputId}-url`}
-              data-tool-input="page-url"
-              value={url}
-              onChange={(e) => setUrl(e.target.value)}
-              placeholder="https://example.com"
-              autoComplete="url"
-              spellCheck={false}
-              aria-describedby={`${inputId}-url-hint`}
-              className="text-input"
-            />
-            <p className="tool-hint" id={`${inputId}-url-hint`}>
-              {t.toolDropHint}
-            </p>
-          </div>
+    <TrackTask capability={capability} operation="convert" state={state} error={state === "error" ? error : undefined}>
+      <form className="ss-tool" onSubmit={handleSubmit} noValidate>
+        <Field
+          label={t.crawlInputLabel ?? "Page address"}
+          hint={valid ? undefined : t.crawlInputHint ?? "The full address, starting with https://"}
+          error={state === "error" && !valid ? error : undefined}
+        >
+          <input
+            className="ss-input"
+            type="url"
+            inputMode="url"
+            spellCheck={false}
+            autoComplete="off"
+            value={url}
+            onChange={(e) => {
+              setUrl(e.target.value);
+              if (state === "error") {
+                setState("idle");
+                setError("");
+              }
+            }}
+            aria-label={t.crawlInputLabel ?? "Page address"}
+            placeholder={t.crawlPlaceholder ?? "https://example.com/docs/getting-started"}
+          />
+        </Field>
 
-          <div className="capability-actions">
-            <PrimaryAction onClick={run} disabled={busy} data-tool-start={capability} data-input="page-url">
-              {actionLabel}
-            </PrimaryAction>
-          </div>
+        <div className="ss-tool-actions">
+          <PrimaryAction
+            type="submit"
+            state={valid ? "ready" : "not-ready"}
+            data-action="start"
+            working={busy}
+          >
+            {busy
+              ? t.crawlWorking ?? "Reading the page…"
+              : mode === "markdown"
+              ? t.crawlAction ?? "Convert this URL"
+              : t.toolActionText ?? "Convert this URL"}
+          </PrimaryAction>
+          <button type="button" className="ss-link-action" data-action="sample" onClick={handleSample}>
+            {t.toolSampleAction ?? "Try a sample"}
+          </button>
         </div>
 
-        {phase === "error" && error && (
-          <p className="tool-error" role="alert">
+        <p className="ss-tool-hint">{t.toolUrlHint ?? "Public pages only — the address is sent to our server to read the page."}</p>
+
+        {state === "error" && error ? (
+          <p className="ss-tool-error" role="alert" data-error="fetch">
             {error}
-            <button type="button" className="tool-link" onClick={() => run()} disabled={busy}>
-              {t.toolRetryAction}
-            </button>
           </p>
-        )}
+        ) : null}
 
-        {busy && progress && (
-          <div className="crawl-progress" role="progressbar" aria-valuenow={progress.done} aria-valuemin={0} aria-valuemax={progress.total} aria-label={progress.label}>
-            <div className="crawl-progress-bar" style={{ width: `${(progress.done / progress.total) * 100}%` }} />
-            <span className="crawl-progress-text">
-              {progress.label} · {progress.done}/{progress.total}
-            </span>
+        {state === "working" ? (
+          <div className="ss-tool-progress">
+            <div
+              className="ss-progress"
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={progress ? Math.round((progress.done / progress.total) * 100) : 0}
+              aria-label={progress?.label}
+            >
+              <span
+                className="ss-progress-bar"
+                style={{ width: progress ? `${Math.round((progress.done / progress.total) * 100)}%` : "0%" }}
+              />
+            </div>
+            <p className="ss-progress-label">{progress?.label ?? t.crawlWorking ?? "Reading the page…"}</p>
           </div>
-        )}
+        ) : null}
 
-        {phase === "done" && result && (
-          <div className="tool-result" ref={resultRef} data-tool-result={mode === "markdown" ? "url-to-markdown" : "url-to-text"}>
-            <div className="result-head">
-              <h2>{mode === "markdown" ? t.resultMarkdownLabel : t.resultTextLabel}</h2>
-              <span className="result-meta">{t.resultChars.replace("{chars}", String(result.markdown.length))}</span>
-              <div className="result-actions">
-                <a
-                  className="tool-link"
-                  href={result.output}
-                  download={mode === "markdown" ? "page.md" : "page.txt"}
-                >
-                  {mode === "markdown" ? t.downloadMarkdownAction : t.downloadTextAction}
-                </a>
+        {state === "done" && result ? (
+          <div className="ss-result" data-result="markdown">
+            <div className="ss-result-head">
+              <h2 className="ss-result-title">{t.toolResultTitle ?? "Markdown output"}</h2>
+              <p className="ss-result-meta">
+                {t.toolResultMeta
+                  ? t.toolResultMeta.replace("{chars}", String(result.chars)).replace("{words}", String(result.words))
+                  : `${result.chars} characters · ${result.words} words`}
+              </p>
+              <div className="ss-result-actions">
+                <button type="button" className="ss-btn ss-btn--primary" data-action="download" onClick={download}>
+                  {mode === "markdown"
+                    ? t.toolDownloadAction ?? "Download .md"
+                    : t.toolDownloadTextAction ?? "Download .txt"}
+                </button>
+                <button type="button" className="ss-btn ss-btn--secondary" data-action="copy" onClick={copy}>
+                  {t.toolCopyAction ?? "Copy"}
+                </button>
               </div>
             </div>
-            <pre className="md-raw" data-tool-output>
-              {result.markdown}
+            <pre className="ss-result-body" data-tool-output tabIndex={0}>
+              {result.output}
             </pre>
           </div>
-        )}
-      </section>
+        ) : null}
+      </form>
     </TrackTask>
   );
 }
