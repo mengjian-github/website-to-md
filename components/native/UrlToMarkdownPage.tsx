@@ -13,7 +13,7 @@ export default function UrlToMarkdownPage({ content, config }: { content?: PageC
       config={config}
       tool={
         <section id="tool" className="ss-tool-wrap">
-          <UrlConvertTool mode="markdown" strings={strings} inputId="tool" />
+          <UrlConvertTool mode="markdown" t={strings} />
         </section>
       }
       toolId="tool"

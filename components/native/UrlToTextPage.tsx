@@ -11,7 +11,11 @@ export default function UrlToTextPage({ content, config }: { content?: PageConte
     <PageShell
       content={content}
       config={config}
-      tool={<UrlConvertTool mode="text" strings={strings} inputId="tool" />}
+      tool={
+        <section id="tool" className="ss-tool-wrap">
+          <UrlConvertTool mode="text" t={strings} />
+        </section>
+      }
       toolId="tool"
       closeHref="#tool"
       closeLabel="backToToolText"

@@ -10,19 +10,22 @@
 export function TrackTask({
   state,
   operation,
+  capability,
   attempt = 1,
   retry = false,
   error,
 }: {
   state: "idle" | "ready" | "working" | "complete" | "error";
   operation: string;
+  /** The capability this run belongs to (url-to-markdown, …); defaults to the operation. */
+  capability?: string;
   attempt?: number;
   retry?: boolean;
   error?: string;
 }) {
   return (
     <div
-      data-capability={operation}
+      data-capability={capability ?? operation}
       data-operation={operation}
       data-state={state}
       data-attempt={attempt}

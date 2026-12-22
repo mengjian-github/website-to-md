@@ -12,34 +12,22 @@
     {
       "label": "Start Pro",
       "href": "/pricing/",
-      "primary": true,
-      "action": "checkout",
-      "product": "pro",
-      "provider": "stripe"
+      "primary": true
     },
     {
       "label": "Start Pro yearly",
       "href": "/pricing/",
-      "primary": false,
-      "action": "checkout",
-      "product": "pro_yearly",
-      "provider": "stripe"
+      "primary": false
     },
     {
       "label": "Start Team",
       "href": "/pricing/",
-      "primary": false,
-      "action": "checkout",
-      "product": "team",
-      "provider": "stripe"
+      "primary": false
     },
     {
       "label": "Start Team yearly",
       "href": "/pricing/",
-      "primary": false,
-      "action": "checkout",
-      "product": "team_yearly",
-      "provider": "stripe"
+      "primary": false
     }
   ],
   "sections": [

@@ -61,11 +61,11 @@ export function PageShell({ content, config, tool, toolId, closeHref, closeLabel
   const c: PageContent = content ?? contentFromRoute();
   const ui = uiStringsFor("en");
   const closeText = closeLabel && closeLabel in ui ? (ui as unknown as Record<string, string>)[closeLabel] : closeLabel;
-  void siteConfig;
-  // Page shell: header, one <main> landmark, footer. JSX balanced.
+  const cfg = config ?? siteConfig;
+  // Page shell: header, one main landmark, footer. JSX balanced.
   return (
     <div id="page">
-      <SiteHeader />
+      <SiteHeader config={cfg} />
       <main id="main">
         <div className={headClass ?? "page-head"}>
           <h1>{c.h1}</h1>
@@ -78,7 +78,7 @@ export function PageShell({ content, config, tool, toolId, closeHref, closeLabel
           <Closing title={closeText} action={<a className="btn btn-primary" href={closeHref}>{closeText}</a>} />
         ) : null}
       </main>
-      <SiteFooter />
+      <SiteFooter config={cfg} />
     </div>
   );
 }

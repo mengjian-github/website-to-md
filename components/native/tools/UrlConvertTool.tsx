@@ -12,15 +12,8 @@ type Mode = "markdown" | "text";
 type ConvertOptions = { frontMatter: boolean; stripNav: boolean };
 type ConvertResult = { output: string; bytes: number; chars: number; words: number };
 
-/** The QA harness' sample URL and the page it stands in for (a public sample domain). */
+/** The QA harness' sample URL: a public sample domain. */
 const SAMPLE_URL = "https://example.com/";
-const SAMPLE_PAGE = `<!doctype html>
-<html lang="en"><head><meta charset="utf-8" /><title>Example page</title>
-<meta name="description" content="Example domain" /></head>
-<body><header id="nav"><nav><a href="/">Home</a> <a href="/docs/">Docs</a></nav></header>
-<main><h1>Example Domain</h1><p id="intro">This domain is for use in illustrative examples in documents.</p>
-<h2>Next steps</h2><ol><li>Read the <a href="/docs/">documentation</a>.</li><li>Send a note to <a href="mailto:hello@example.com">hello@example.com</a>.</li></ol>
-<pre><code>npm install example</code></pre></main></body></html>`;
 
 type T = Record<string, string>;
 
@@ -80,6 +73,24 @@ export function UrlConvertTool({ mode, t }: UrlConvertToolProps) {
       track("task_start", { capability, operation: "convert" });
       try {
         const page = await fetchPage(target);
+        if (!page.ok) {
+          setError(
+            page.kind === "invalid"
+              ? t.errorInvalidUrl
+              : page.kind === "private"
+                ? t.errorAuthRequired
+                : page.kind === "network"
+                  ? t.errorCrawlUnavailable
+                  : t.errorFetchFailed,
+          );
+          setState("error");
+          track("task_error", {
+            capability,
+            operation: "convert",
+            reason: page.kind === "private" ? "auth_required" : page.kind === "network" ? "crawl_unavailable" : "failed",
+          });
+          return;
+        }
         const converted = await convert(target, page);
         setResult(converted);
         setFinalUrl(page.finalUrl || target);
@@ -155,7 +166,7 @@ export function UrlConvertTool({ mode, t }: UrlConvertToolProps) {
   }, [result]);
 
   return (
-    <TrackTask capability={capability} operation="convert" state={state} error={state === "error" ? error : undefined}>
+    <TrackTask capability={capability} operation="convert" state={state === "done" ? "complete" : state} error={state === "error" ? error : undefined}>
       <form className="ss-tool" onSubmit={handleSubmit} noValidate>
         <Field
           label={t.crawlInputLabel ?? "Page address"}
