@@ -1,0 +1,220 @@
+{
+  "title": "URL to Text — Free Clean Text Extractor | Website to MD",
+  "description": "Free URL to Text extractor. Paste a public link and get the page's readable body text — no menus, ads or markup. No sign-up, converted in your browser.",
+  "h1": "URL to Text",
+  "heroText": "Paste a public web address and this free URL to Text extractor returns the page's readable body text — the words you came for, without menus, ads, sidebars or a trace of markup. The fetch is checked hop by hop, the cleaning happens in your browser, and the result is ready to copy. No sign-up, no count.",
+  "ctas": [
+    {
+      "label": "Extract text from a URL",
+      "href": "/url-to-text/",
+      "primary": true
+    },
+    {
+      "label": "Get Markdown instead",
+      "href": "/url-to-markdown/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "tool",
+      "title": "Extract text from a URL",
+      "body": "Enter one public address above and take the words.",
+      "steps": [
+        {
+          "title": "Paste the address",
+          "body": "One public http or https URL; anything carrying credentials or a non-web scheme is refused."
+        },
+        {
+          "title": "Extract",
+          "body": "The page is fetched, checked and reduced to its readable body text."
+        },
+        {
+          "title": "Copy the result",
+          "body": "The finished text sits in the output panel, ready to paste wherever it is needed."
+        }
+      ]
+    },
+    {
+      "id": "clean-text-mode",
+      "title": "What clean text mode does",
+      "body": "A web page carries far more than its article: navigation, footers, cookie banners, ads and the markup that ties them together. Clean text mode keeps the reading and drops the rest, and the table below shows exactly what that means.",
+      "items": [
+        {
+          "title": "No Markdown syntax",
+          "body": "Headings become plain lines, links lose their brackets, and no table pipes or list markers survive to be cleaned up by hand."
+        },
+        {
+          "title": "Paragraph flow preserved",
+          "body": "Sentences stay in the page's original order, so a quoted passage keeps the context it was written in."
+        },
+        {
+          "title": "The same checked fetch",
+          "body": "Every address passes the redirect, robots and private-address checks described on the [URL to Markdown](/url-to-markdown/) page."
+        },
+        {
+          "title": "Ready for anywhere",
+          "body": "Plain text pastes cleanly into email, notes, chat and any summarizer without dragging hidden formatting along with it."
+        }
+      ],
+      "table": {
+        "caption": "What clean text mode keeps and removes",
+        "columns": [
+          "On the page",
+          "In your result"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Navigation menus and sidebars",
+              "Removed before extraction"
+            ],
+            "status": "working",
+            "recordKey": "clean-text-nav"
+          },
+          {
+            "cells": [
+              "Ads, banners and cookie notices",
+              "Removed before extraction"
+            ],
+            "status": "working",
+            "recordKey": "clean-text-ads"
+          },
+          {
+            "cells": [
+              "Footers and related-article blocks",
+              "Removed before extraction"
+            ],
+            "status": "working",
+            "recordKey": "clean-text-footers"
+          },
+          {
+            "cells": [
+              "Article headings",
+              "Kept as plain lines"
+            ],
+            "status": "working",
+            "recordKey": "clean-text-headings"
+          },
+          {
+            "cells": [
+              "Paragraphs and lists",
+              "Kept as readable text"
+            ],
+            "status": "working",
+            "recordKey": "clean-text-paragraphs"
+          },
+          {
+            "cells": [
+              "Links",
+              "Kept as readable words"
+            ],
+            "status": "working",
+            "recordKey": "clean-text-links"
+          }
+        ]
+      }
+    },
+    {
+      "id": "what-people-extract",
+      "title": "What people use it for",
+      "body": "Clean text earns its keep anywhere formatting gets in the way.",
+      "items": [
+        {
+          "title": "Research notes",
+          "body": "Pull the substance of an article into a notes file without fighting its layout."
+        },
+        {
+          "title": "Quoting and citations",
+          "body": "Copy an exact passage into a document or email with no stray markup."
+        },
+        {
+          "title": "Feeding AI tools",
+          "body": "Plain text is the cheapest input for a summarizer or chat model — no tokens spent on navigation."
+        },
+        {
+          "title": "Reading comfortably",
+          "body": "A long page becomes a clean read you can paste into any reader."
+        }
+      ]
+    },
+    {
+      "id": "get-clean-text-now",
+      "title": "Get clean text now",
+      "body": "Paste an address above and take the words — or switch to the [Website to Markdown](/) converter when you need the structure kept."
+    }
+  ],
+  "faq": [
+    {
+      "question": "What is the difference between URL to Text and URL to Markdown?",
+      "answer": "URL to Markdown keeps the page's structure as Markdown syntax — headings, lists and tables — for documents and static sites. URL to Text removes that layer and returns only readable words. For batches of documentation pages, see [Docs to Markdown](/docs-to-markdown/)."
+    },
+    {
+      "question": "Can I turn pasted HTML into text?",
+      "answer": "Yes. The same page accepts pasted HTML, so content you already have — a saved page, an email template, a CMS export — converts without any fetch. Structure is stripped the same way, entirely in your browser."
+    },
+    {
+      "question": "Why is the result shorter than the page I saw?",
+      "answer": "That is the cleaning working: navigation, ads, related-article blocks and footers are removed on purpose. If a page looks too short, it may build its content with JavaScript after loading — save the loaded page and paste its HTML instead."
+    },
+    {
+      "question": "Does it work on pages behind a login?",
+      "answer": "No. The fetcher never signs in or works around access controls. Pages you can open yourself can be saved as .html and converted locally with the [HTML to Markdown](/html-to-markdown/) tool, which handles the pasted source the same way."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "Website to MD — URL to Text",
+        "url": "https://websitetomd.com/url-to-text/",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Any (web browser)",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "description": "Free URL to Text extractor. Paste a public link and get the page's readable body text — no menus, ads or markup. No sign-up."
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What is the difference between URL to Text and URL to Markdown?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "URL to Markdown keeps the page's structure as Markdown syntax — headings, lists and tables — for documents and static sites. URL to Text removes that layer and returns only readable words. For batches of documentation pages, see Docs to Markdown."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I turn pasted HTML into text?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. The same page accepts pasted HTML, so content you already have — a saved page, an email template, a CMS export — converts without any fetch. Structure is stripped the same way, entirely in your browser."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why is the result shorter than the page I saw?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "That is the cleaning working: navigation, ads, related-article blocks and footers are removed on purpose. If a page looks too short, it may build its content with JavaScript after loading — save the loaded page and paste its HTML instead."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does it work on pages behind a login?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. The fetcher never signs in or works around access controls. Pages you can open yourself can be saved as .html and converted locally with the HTML to Markdown tool, which handles the pasted source the same way."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

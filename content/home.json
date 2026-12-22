@@ -1,0 +1,306 @@
+{
+  "title": "Website to Markdown — Free Converter, No Sign-Up",
+  "description": "Convert a web page to Markdown free, no sign-up. Paste HTML or a local file and get clean Markdown in your browser, or fetch a public URL. Keep structure, strip clutter.",
+  "h1": "Website to Markdown",
+  "heroText": "Website to MD converts a public web page or pasted HTML into clean Markdown you can read, copy and download as a .md file. The conversion runs in your own browser: paste HTML or drop in a local .html file and nothing is uploaded, or enter a public URL and the page is fetched for you. The page's headings, lists, tables and code come through intact; menus, ads and scripts stay behind. No sign-up, and the core conversion is free.",
+  "ctas": [
+    {
+      "label": "Convert to Markdown",
+      "href": "/html-to-markdown/",
+      "primary": true
+    },
+    {
+      "label": "See pricing",
+      "href": "/pricing/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "tool",
+      "title": "Convert a page to Markdown",
+      "body": "Paste a page's HTML, drop in a local .html file, or start from a public URL, and this Markdown converter hands back the page's structure as clean Markdown, ready to copy or download as a .md file.",
+      "steps": [
+        {
+          "title": "Give the page",
+          "body": "Paste the HTML you copied, drop in a local .html file, or enter a public URL. A sample fills the input with one click when you would rather look around first."
+        },
+        {
+          "title": "Read the result",
+          "body": "The Markdown source and a safe preview sit side by side, and the preview never executes the page: scripts in the input stay inert. A plain text mode is there when you want the words without any Markdown syntax."
+        },
+        {
+          "title": "Take the file",
+          "body": "Copy the Markdown to the clipboard or download it as a .md file, then paste it into your notes, your repository or the chat window where you need the page as context."
+        }
+      ]
+    },
+    {
+      "id": "what-is-preserved",
+      "title": "What survives the conversion",
+      "body": "The parts of a page that carry meaning are kept as Markdown; everything that exists only to dress the page up is dropped.",
+      "items": [
+        {
+          "title": "Headings, lists and code",
+          "body": "Headings keep their levels and nested lists keep their depth. A fenced code block keeps the language written in the page, so a snippet still reads as code, not as a paragraph."
+        },
+        {
+          "title": "Tables and image alt text",
+          "body": "Tables come out as Markdown tables, one row per row of the source, and every image keeps the alt text its author wrote, so a picture still has its description when the file leaves the page."
+        },
+        {
+          "title": "Nav, ads and scripts leave",
+          "body": "Menus, sidebars, advertising and trackers are removed before anything reaches the result, and unsafe markup is dropped rather than executed."
+        },
+        {
+          "title": "Batch conversion for a whole docs site",
+          "body": "Point the crawler at a directory or a sitemap.xml and it converts every page on one origin, deduplicates repeats and collects the results as a ZIP or one combined Markdown file with a source index and a report of any page that failed."
+        }
+      ]
+    },
+    {
+      "id": "examples",
+      "title": "What the Markdown looks like",
+      "body": "A converted page reads like something you would have written by hand. The table format follows [GitHub Flavored Markdown](https://github.github.com/gfm/) and the rest stays inside the [CommonMark spec](https://spec.commonmark.org/0.31.2/), so the file opens correctly in any Markdown editor.",
+      "items": [
+        {
+          "title": "Plain text when you want prose",
+          "body": "Text mode keeps the words and drops the Markdown syntax, which is what a reading tool, a search index or a word count needs. [URL to text](/url-to-text/) does the same job starting from a public page."
+        },
+        {
+          "title": "Links that still work elsewhere",
+          "body": "Relative links are resolved against the address of the source page before the Markdown is written, so the file keeps pointing at the right places after you paste it somewhere else."
+        }
+      ],
+      "table": {
+        "caption": "What each part of the page becomes after conversion",
+        "columns": [
+          "On the page",
+          "In the Markdown"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "The article title and its section headings",
+              "# Heading with # marks at the matching level"
+            ],
+            "status": "working",
+            "recordKey": "home-example-heading",
+            "evidenceRefs": [
+              "ev_001"
+            ],
+            "observedAt": "2026-12-22",
+            "sourceUrl": "https://websitetomd.com/"
+          },
+          {
+            "cells": [
+              "Nested bullet points and ordered steps",
+              "- dashes and 1. numbers, indented to the same depth"
+            ],
+            "status": "working",
+            "recordKey": "home-example-list",
+            "evidenceRefs": [
+              "ev_001"
+            ],
+            "observedAt": "2026-12-22",
+            "sourceUrl": "https://websitetomd.com/"
+          },
+          {
+            "cells": [
+              "A code sample with a language tag",
+              "A fenced code block that keeps its language name, preserved as written"
+            ],
+            "status": "working",
+            "recordKey": "home-example-code",
+            "evidenceRefs": [
+              "ev_001"
+            ],
+            "observedAt": "2026-12-22",
+            "sourceUrl": "https://websitetomd.com/"
+          },
+          {
+            "cells": [
+              "A data table",
+              "| pipes | forming a Markdown table, one row per row of the source"
+            ],
+            "status": "working",
+            "recordKey": "home-example-table",
+            "evidenceRefs": [
+              "ev_001"
+            ],
+            "observedAt": "2026-12-22",
+            "sourceUrl": "https://websitetomd.com/"
+          },
+          {
+            "cells": [
+              "An image with a caption",
+              "A Markdown image link that keeps its alt text"
+            ],
+            "status": "working",
+            "recordKey": "home-example-image",
+            "evidenceRefs": [
+              "ev_001"
+            ],
+            "observedAt": "2026-12-22",
+            "sourceUrl": "https://websitetomd.com/"
+          },
+          {
+            "cells": [
+              "A link inside the article",
+              "An absolute Markdown link to the page it pointed at"
+            ],
+            "status": "working",
+            "recordKey": "home-example-link",
+            "evidenceRefs": [
+              "ev_001"
+            ],
+            "observedAt": "2026-12-22",
+            "sourceUrl": "https://websitetomd.com/"
+          },
+          {
+            "cells": [
+              "A quotation set apart from the text",
+              "> a Markdown blockquote, level for level"
+            ],
+            "status": "working",
+            "recordKey": "home-example-quote",
+            "evidenceRefs": [
+              "ev_001"
+            ],
+            "observedAt": "2026-12-22",
+            "sourceUrl": "https://websitetomd.com/"
+          },
+          {
+            "cells": [
+              "Bold and italic emphasis",
+              "** and * marks kept where the page used them"
+            ],
+            "status": "working",
+            "recordKey": "home-example-emphasis",
+            "evidenceRefs": [
+              "ev_001"
+            ],
+            "observedAt": "2026-12-22",
+            "sourceUrl": "https://websitetomd.com/"
+          }
+        ],
+        "lastCheckedAt": "2026-12-22"
+      }
+    },
+    {
+      "id": "what-people-use-it-for",
+      "title": "What people convert pages for",
+      "body": "Most visitors arrive with one of these jobs: feeding a page to a model, keeping a source, moving documentation, or preparing a site for models. Each one leaves with a file it can use.",
+      "items": [
+        {
+          "title": "Context for a coding assistant",
+          "body": "A chat window answers better when it sees the actual page. Paste the Markdown in beside your question and the assistant reads the real documentation, changelog or issue thread instead of guessing."
+        },
+        {
+          "title": "Notes and archives that age well",
+          "body": "Saved as Markdown, an article stays searchable and readable in any notes app long after the original page changes or disappears, and it takes a fraction of the space of a screenshot folder."
+        },
+        {
+          "title": "Documentation moving house",
+          "body": "Teams migrating guides into a repository or a static site generator convert a page here, check the structure, then send the whole site through [Docs to Markdown](/docs-to-markdown/) in one run."
+        },
+        {
+          "title": "Input for language models",
+          "body": "The same converter powers the [llms.txt generator](/llms-txt-generator/), which lists a site's documentation pages with their titles and one-line summaries in the file models look for first."
+        }
+      ]
+    },
+    {
+      "id": "why-markdown",
+      "title": "Why Markdown",
+      "body": "Markdown is the meeting point between a web page and everything you want to do with it: structure kept in plain text that people, editors and language models all read natively.",
+      "items": [
+        {
+          "title": "Readable by people and models",
+          "body": "A language model reads Markdown structure the way you read the rendered page: headings as sections, lists as lists. Nothing is lost between the page and the prompt."
+        },
+        {
+          "title": "Friendly to version control",
+          "body": "Checked into a repository, a converted page diffs cleanly line by line, so a documentation update shows exactly what changed instead of a blob of HTML."
+        },
+        {
+          "title": "Impossible to obsolete",
+          "body": "Plain text never goes out of support: a Markdown file written today will still open in twenty years, in whatever editor exists then."
+        }
+      ]
+    },
+    {
+      "id": "privacy-and-limits",
+      "title": "Private by default, public only by request",
+      "body": "A pasted page or a local file is converted on your own device and is never uploaded; a URL is fetched for you, and only after the address passes a safety check.",
+      "items": [
+        {
+          "title": "Public addresses only",
+          "body": "Every redirect on a fetch is checked hop by hop, and private, local and cloud metadata addresses are refused, so a crafted link cannot steer the fetch toward a machine the site should not touch."
+        },
+        {
+          "title": "Bounded and polite",
+          "body": "Fetches honor robots.txt and are limited in time and in bytes, so the tool reads pages the way a considerate visitor would and stops rather than hanging on a page that never ends."
+        },
+        {
+          "title": "Nothing you convert is recorded",
+          "body": "Inputs are not logged or tracked, so a sensitive URL does not end up in this site's records. What you convert is your business."
+        },
+        {
+          "title": "Paid only where the work is real",
+          "body": "Crawling a documentation site runs on this site's servers and is a [paid plan](/pricing/) with a monthly crawl page allowance."
+        }
+      ]
+    },
+    {
+      "id": "start-converting",
+      "title": "Convert your first page",
+      "body": "The converter at the top of this page is ready: paste HTML, drop in a file, or enter a public URL and convert it to Markdown now."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Is Website to Markdown free to use?",
+      "answer": "Yes. Converting a single page — pasted HTML, a local file or a public URL — costs nothing and needs no account, no credit card and no daily count. The paid part is cloud crawling across a whole documentation site; everything you can do on this page stays free."
+    },
+    {
+      "question": "Can I convert a page that sits behind a login?",
+      "answer": "No. The fetch is anonymous by design: it carries no cookies or credentials and there is no way to hand it your login, so it never bypasses a paywall or a sign-in. The workaround is to open the page yourself and paste its HTML into the converter."
+    },
+    {
+      "question": "Can I convert a whole documentation site at once?",
+      "answer": "Yes. [Docs to Markdown](/docs-to-markdown/) crawls a whole documentation site in one run and hands you the files to keep. Because that work runs on this site's servers, it belongs to a [paid plan](/pricing/), unlike the free single-page conversion on this page."
+    },
+    {
+      "question": "Does the converter work offline?",
+      "answer": "Partly. Once this page has loaded, converting pasted HTML or a local file works without a connection, because the conversion happens in your browser. Fetching a URL still needs the network, since the site has to go and get that page for you."
+    },
+    {
+      "question": "Do I need to install anything?",
+      "answer": "No. Website to MD runs entirely in the browser: there is nothing to install, no extension to permit and no account to create. Open the page, convert, and close the tab when you are done. It works the same on a phone as on a desktop."
+    },
+    {
+      "question": "How is this different from a browser extension?",
+      "answer": "An extension needs installing, asks for broad permissions and only lives in one browser. This converter is a web page: it runs anywhere a browser runs, keeps local files on your device, and updates itself every time you load it, with nothing left behind on your machine."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Website to MD",
+    "url": "https://websitetomd.com/",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Any",
+    "description": "Convert a web page to Markdown free, no sign-up. Paste HTML or a local file and get clean Markdown in your browser, or fetch a public URL.",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "isPartOf": {
+      "@type": "WebSite",
+      "name": "Website to MD",
+      "url": "https://websitetomd.com/"
+    }
+  }
+}
