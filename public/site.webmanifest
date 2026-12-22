@@ -1,0 +1,16 @@
+{
+  "name": "Website to MD",
+  "short_name": "Website to MD",
+  "description": "Turn any public page into clean Markdown. Paste HTML or a URL, keep tables, code and lists, copy or download the .md. Free, no sign-up.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#0e1a2b",
+  "theme_color": "#0e1a2b",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any"
+    }
+  ]
+}

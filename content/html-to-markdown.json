@@ -1,0 +1,183 @@
+{
+  "title": "HTML to Markdown — Free, Private, No Sign-Up",
+  "description": "Paste HTML or upload a local file and get clean Markdown in your browser. Headings, lists, code and tables preserved. Free, no sign-up, nothing uploaded.",
+  "h1": "HTML to Markdown",
+  "heroText": "Paste HTML from any page or drop a local .html file and get clean Markdown in seconds — headings, nested lists, fenced code blocks and tables come through intact. The conversion runs entirely on your device: no sign up, no upload, and free use has no daily count.",
+  "ctas": [
+    {
+      "label": "Convert HTML to Markdown",
+      "href": "/html-to-markdown/",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "tool",
+      "title": "Convert HTML to Markdown",
+      "body": "The converter sits right above this text. Give it HTML, take its clean Markdown: copy the result to your clipboard or download it as a .md file, with a live preview beside the source so you can check it before you take it. For a page you only have the link to, the [URL to Markdown converter](/url-to-markdown/) fetches it for you instead.",
+      "items": [
+        {
+          "title": "Paste or drop",
+          "body": "Paste HTML copied from a page's source, or drop a saved .html file into the input. A one-click sample fills in a worked example so you can see the output before using your own material."
+        },
+        {
+          "title": "Check before you take it",
+          "body": "The result opens as Markdown source with a safe rendered preview next to it, split so you can compare both without scrolling."
+        }
+      ]
+    },
+    {
+      "id": "how-paste-works",
+      "title": "How it works",
+      "body": "Four steps, and none of them needs an account. Everything from the second step onward happens in your browser, so the page keeps working offline once it has loaded.",
+      "steps": [
+        {
+          "title": "Copy the page's HTML",
+          "body": "In most browsers, right-click the page and choose View page source (Ctrl+U or Cmd+Option+U), select everything, and copy it. If you already saved the page as an .html file, you can skip this and drop the file in directly."
+        },
+        {
+          "title": "Give it to the converter",
+          "body": "Paste the HTML into the input, or drop your saved file. Not sure it will work? Use the sample action to load a small worked example first."
+        },
+        {
+          "title": "Review the result",
+          "body": "Read the Markdown on one side and the rendered preview on the other. Anything the page carried oddly — a broken table, a missing heading — shows up here before you commit."
+        },
+        {
+          "title": "Copy or download",
+          "body": "Copy the Markdown to your clipboard, or download it as a .md file ready for your notes, your repository or your AI pipeline."
+        }
+      ]
+    },
+    {
+      "id": "fidelity-details",
+      "title": "What survives the conversion",
+      "body": "A good conversion is judged by what it keeps and what it removes. This one keeps the document structure and throws away everything that is not the document.",
+      "items": [
+        {
+          "title": "Kept",
+          "body": "Headings become # levels, nested lists keep their depth, fenced code blocks carry their language tag, tables keep their rows and columns, images keep their alt text, and links stay absolute so they still work after you move the Markdown elsewhere."
+        },
+        {
+          "title": "Stripped",
+          "body": "Navigation menus, ads, scripts and unsafe markup are removed. Your input is treated as data: it is never executed, so even hostile HTML is only ever read, not run."
+        },
+        {
+          "title": "Why this matters",
+          "body": "Clean Markdown is what makes the output usable downstream — a model, a note-taking app or a static site all parse it without surprises. This is the same job the command-line pandoc converter ([Pandoc](https://pandoc.org/)) and open-source HTML-to-Markdown libraries ([html-to-markdown on GitHub](https://github.com/JohannesKaufmann/html-to-markdown)) have done for years, done here with nothing to install."
+        }
+      ]
+    },
+    {
+      "id": "ai-pipelines",
+      "title": "Built for research and AI work",
+      "body": "Most people who arrive here are feeding pages to something else: a retrieval pipeline, a model context window, a documentation dump. Markdown is the format those tools want, and clean input is what keeps the output honest.",
+      "items": [
+        {
+          "title": "Less noise, fewer wasted tokens",
+          "body": "Stripping nav, ads and scripts before conversion means the text you paste into a prompt is the article, not the page furniture around it."
+        },
+        {
+          "title": "Going beyond one page",
+          "body": "For a whole docs site, [Docs to Markdown](/docs-to-markdown/) crawls same-origin pages in batch. For pointing a model at your own documentation, the [llms.txt generator](/llms-txt-generator/) builds an index of your doc pages."
+        }
+      ],
+      "table": {
+        "caption": "Which input goes through which path",
+        "columns": [
+          "What you have",
+          "Tool to use"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "HTML you can copy or a local file",
+              "This page"
+            ],
+            "status": "working"
+          },
+          {
+            "cells": [
+              "A public URL for one page",
+              "URL to Markdown"
+            ],
+            "status": "working"
+          },
+          {
+            "cells": [
+              "A whole documentation site",
+              "Docs to Markdown"
+            ],
+            "status": "working"
+          }
+        ],
+        "lastCheckedAt": "2026-12-22"
+      }
+    },
+    {
+      "id": "get-clean-text",
+      "title": "When you want text, not Markdown",
+      "body": "Sometimes the job is not a format change at all — you just want the readable body text without any syntax. The [URL to Text extractor](/url-to-text/) runs the same stripping pass and returns plain text instead."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Does the HTML to Markdown conversion work offline?",
+      "answer": "Yes, for what you paste or drop in. The converter runs in your browser and needs no network, so once the page has loaded you can convert files with the connection off. Only fetching a URL requires network access."
+    },
+    {
+      "question": "Can it convert a page behind a login?",
+      "answer": "Not directly. The URL tools fetch only public HTTP(S) pages and never bypass a sign-in. For pages you can open yourself, copy the page's HTML from your browser's source view and paste it here — that works for anything you can see."
+    },
+    {
+      "question": "Can I convert many pages at once?",
+      "answer": "Single conversions are free on this page. Batch conversion of a documentation site — with a ZIP, a combined file and a failure report — runs through the cloud crawler on the paid plan, starting at 5,000 pages a month."
+    },
+    {
+      "question": "Where do I get plain text instead of Markdown?",
+      "answer": "Use the URL to Text tool. It applies the same stripping — no nav, no ads, no scripts — and hands back readable plain text with no Markdown syntax at all."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "HTML to Markdown",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Any modern web browser",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "Website to MD",
+          "url": "https://websitetomd.com/"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Does the HTML to Markdown conversion work offline?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes, for what you paste or drop in. The converter runs in your browser and needs no network, so once the page has loaded you can convert files with the connection off."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can it convert a page behind a login?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Not directly. The URL tools fetch only public HTTP(S) pages and never bypass a sign-in. Copy the page's HTML from your browser's source view and paste it here instead."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

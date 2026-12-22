@@ -1,0 +1,1492 @@
+{
+  "title": "Website to MD — Free Website to Markdown Converter",
+  "description": "Turn any public page into clean Markdown. Paste HTML or a URL, keep tables, code and lists, copy or download the .md. Free, no sign-up.",
+  "brandName": "Website to MD",
+  "domain": "websitetomd.com",
+  "language": "en",
+  "locales": [],
+  "routes": [
+    {
+      "path": "/",
+      "contentKey": "home",
+      "title": "Website to Markdown — Free Converter, No Sign-Up",
+      "description": "Convert a web page to Markdown free, no sign-up. Paste HTML or a local file and get clean Markdown in your browser, or fetch a public URL. Keep structure, strip clutter.",
+      "index": true,
+      "canonical": "/",
+      "navLabel": "Website to MD",
+      "role": "home",
+      "routeArchetype": "home_tool",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": null,
+      "coverageMode": "direct_screen",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "empty",
+        "selected_or_uploaded",
+        "processing",
+        "success",
+        "validation_error",
+        "runtime_error",
+        "reset"
+      ],
+      "requiredActions": [
+        "select_or_upload",
+        "preview_source",
+        "start_or_confirm_processing",
+        "preview_result",
+        "download",
+        "replace_or_reset"
+      ],
+      "copyContractRef": "copy:99759791f7d1b44edbc9183949cf35f57afc6c3749203b53c0037b43147cb5ae",
+      "verdict": "not_applicable",
+      "lastModified": "2026-12-22"
+    },
+    {
+      "path": "/html-to-markdown/",
+      "contentKey": "html-to-markdown",
+      "title": "HTML to Markdown — Free, Private, No Sign-Up",
+      "description": "Paste HTML or upload a local file and get clean Markdown in your browser. Headings, lists, code and tables preserved. Free, no sign-up, nothing uploaded.",
+      "index": true,
+      "canonical": "/html-to-markdown/",
+      "navLabel": "HTML to Markdown",
+      "role": "tool",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": null,
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "copyContractRef": "copy:0d074e7337b86f185938d279b9acdc7dc882b2d09da5093bcb23b5682857bb74",
+      "verdict": "not_applicable",
+      "lastModified": "2026-12-22"
+    },
+    {
+      "path": "/pricing/",
+      "contentKey": "pricing",
+      "title": "Website to MD Pricing — Pro & Team Plans",
+      "description": "Plans for batch documentation crawls, recurring updates and a metered API with key rotation. The free on-device converter stays free, no account needed.",
+      "index": true,
+      "canonical": "/pricing/",
+      "navLabel": "Pricing",
+      "role": "pricing",
+      "routeArchetype": "pricing",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/pricing/",
+      "coverageMode": "direct_screen",
+      "representativeScreenId": null,
+      "designIrHash": "5ec04855f8d0498745cb8bb21d07d8d6101f1e9f02336283f06b0e1c8da92e2d",
+      "requiredStates": [
+        "plans_ready",
+        "checkout_unavailable_or_removed"
+      ],
+      "requiredActions": [
+        "inspect_plan_limits",
+        "select_plan_or_contact"
+      ],
+      "copyContractRef": "copy:9323a347b599c037a2f6d450748d73bf62de770a2d1402d825465f1b95d24f71",
+      "verdict": "not_applicable",
+      "lastModified": "2026-12-22"
+    },
+    {
+      "path": "/url-to-markdown/",
+      "contentKey": "url-to-markdown",
+      "title": "URL to Markdown — Free Web Page Converter | Website to MD",
+      "description": "Free URL to Markdown converter. Paste a public link, get clean Markdown with headings, lists, tables and code intact. No sign-up — copy or download the .md.",
+      "index": true,
+      "canonical": "/url-to-markdown/",
+      "navLabel": "URL to Markdown",
+      "role": "tool",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": null,
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "copyContractRef": "copy:f44d027e8c85f2b858ef9a5a7dcafb0e1b2a75a3e7fee5deea01c3403312ab51",
+      "verdict": "not_applicable",
+      "lastModified": "2026-12-22"
+    },
+    {
+      "path": "/url-to-text/",
+      "contentKey": "url-to-text",
+      "title": "URL to Text — Free Clean Text Extractor | Website to MD",
+      "description": "Free URL to Text extractor. Paste a public link and get the page's readable body text — no menus, ads or markup. No sign-up, converted in your browser.",
+      "index": true,
+      "canonical": "/url-to-text/",
+      "navLabel": "URL to Text",
+      "role": "tool",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": null,
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "copyContractRef": "copy:34c1d46be2da974715dd4054e3287b0e61af410ad24dc7981779a2650fb72cfd",
+      "verdict": "not_applicable",
+      "lastModified": "2026-12-22"
+    },
+    {
+      "path": "/docs-to-markdown/",
+      "contentKey": "docs-to-markdown",
+      "title": "Docs to Markdown — Free Batch Documentation Converter",
+      "description": "Convert a whole documentation site to Markdown files in one run. Paste HTML or crawl docs pages, get a ZIP with a source index. Free in your browser.",
+      "index": true,
+      "canonical": "/docs-to-markdown/",
+      "navLabel": "Docs to Markdown",
+      "role": "tool",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": null,
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "copyContractRef": "copy:0aaab7638afcdd0123758aa4c26eb6807d080b87da959065b51c5d0edc76d473",
+      "verdict": "not_applicable",
+      "lastModified": "2026-12-22"
+    },
+    {
+      "path": "/llms-txt-generator/",
+      "contentKey": "llms-txt-generator",
+      "title": "llms.txt Generator — Free, for Your Documentation",
+      "description": "Generate an llms.txt for your docs site: it finds the documentation pages and lists each one's title, URL and a one-line summary. Built for AI assistants.",
+      "index": true,
+      "canonical": "/llms-txt-generator/",
+      "navLabel": "llms.txt generator",
+      "role": "tool",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": null,
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "copyContractRef": "copy:16fe7c75ae0acd58c72c0eeb16b53be36b05897a2480acc4377e278fab16f275",
+      "verdict": "not_applicable",
+      "lastModified": "2026-12-22"
+    },
+    {
+      "path": "/contact/",
+      "contentKey": "contact",
+      "title": "Contact — Website to MD",
+      "description": "Write to the owner of Website to MD about a wrong result, a missing feature, a billing question or a privacy request.",
+      "index": false,
+      "canonical": "/contact/",
+      "navLabel": "Contact",
+      "role": "contact",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "noindex",
+      "publicExposure": true,
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/contact/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "53fff1567df46175e4011d6047cf31f66297bd52be4b10d40b526a2c1bb0c7a4",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "copyContractRef": "copy:cf87cea8b4a71efa3cb29c04ac1e5d1ce0ddb12569ece32909bc705fd16f1ba3",
+      "verdict": "not_applicable",
+      "lastModified": "2026-12-22"
+    },
+    {
+      "path": "/privacy/",
+      "contentKey": "privacy",
+      "title": "Privacy Policy — Website to MD",
+      "description": "How Website to MD handles your HTML, your URLs and your payment data: local conversions stay on your device, crawls send only the URL.",
+      "index": false,
+      "canonical": "/privacy/",
+      "navLabel": "Privacy",
+      "role": "legal",
+      "routeArchetype": "legal",
+      "indexPolicy": "noindex",
+      "publicExposure": true,
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/privacy/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "ebaa57ee0c9230c40ef31c5dbaba07656eeefe7b138c113ab935ae95df4f8a98",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:40c4148a639cc4adbde2cf5c767ee32fa0b90fdb3ad84d7762c9264d95fe23c3",
+      "verdict": "not_applicable",
+      "lastModified": "2026-12-22"
+    },
+    {
+      "path": "/terms/",
+      "contentKey": "terms",
+      "title": "Terms of Service — Website to MD",
+      "description": "The terms of use for Website to MD: what the service provides, acceptable use of the crawler, and how paid plans are billed.",
+      "index": false,
+      "canonical": "/terms/",
+      "navLabel": "Terms",
+      "role": "legal",
+      "routeArchetype": "legal",
+      "indexPolicy": "noindex",
+      "publicExposure": true,
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/terms/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "ff51455b53e8f45067402235e108500b806596073ede553aa757e54a960f36ef",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:aa1ceb4140901c898c38e91c9a63d0ae215bb8cc8abfcb32967f13964fefd4dd",
+      "verdict": "not_applicable",
+      "lastModified": "2026-12-22"
+    },
+    {
+      "path": "/cookies/",
+      "contentKey": "cookies",
+      "title": "Cookie Policy — Website to MD",
+      "description": "How Website to MD uses cookies: what the free converter stores on your device, what sign-in and checkout need, and how to control them.",
+      "index": false,
+      "canonical": "/cookies/",
+      "navLabel": "Cookie Policy — Website to MD",
+      "routeArchetype": "legal",
+      "indexPolicy": "noindex",
+      "publicExposure": true,
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/cookies/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "f387a94f7a23f6753acc54ea12434180f91d0a511b24524a312617ad404c589f",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:5e25a3da329de8c7c971e96d41b10381114a9dd2129c957334bf0f2bf93ee967",
+      "verdict": "not_applicable",
+      "lastModified": "2026-12-22"
+    },
+    {
+      "path": "/refund/",
+      "contentKey": "refund",
+      "title": "Refunds and Cancellation — Website to MD",
+      "description": "How to cancel a paid plan or ask for a refund on Website to MD: what happens to your crawl_page allowance, billing dates, and how to reach us.",
+      "index": false,
+      "canonical": "/refund/",
+      "navLabel": "Refunds and Cancellation — Website to MD",
+      "routeArchetype": "legal",
+      "indexPolicy": "noindex",
+      "publicExposure": true,
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/refund/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "ce63c57b3760f6c08274a81cf57219f5ef9764e1e66574c687d02ce24ca33cd4",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:d882684ad759be41f22439aa175f531c090f64dbd8a4c0d48a5579208927b42f",
+      "verdict": "not_applicable",
+      "lastModified": "2026-12-22"
+    }
+  ],
+  "nav": [
+    {
+      "label": "Pricing",
+      "href": "/pricing/"
+    }
+  ],
+  "navGroups": [
+    {
+      "label": "Guides",
+      "items": [
+        {
+          "label": "Docs to Markdown",
+          "href": "/docs-to-markdown/"
+        },
+        {
+          "label": "HTML to Markdown",
+          "href": "/html-to-markdown/"
+        },
+        {
+          "label": "URL to Markdown",
+          "href": "/url-to-markdown/"
+        }
+      ]
+    }
+  ],
+  "navMore": [],
+  "design": {
+    "background": "#0e1a2b",
+    "surface": "#ffffff",
+    "text": "#111820",
+    "accent": "#c2410c",
+    "font": "system-ui, sans-serif"
+  },
+  "visual": {
+    "layoutArchetype": "",
+    "navigationModel": "",
+    "heroComposition": "",
+    "radiusFamily": "",
+    "buttonGeometry": "",
+    "surfaceTreatment": "",
+    "backgroundTexture": "",
+    "dataDisplay": "",
+    "iconLanguage": "",
+    "sectionSequence": [
+      "tool",
+      "what-is-preserved",
+      "examples",
+      "what-people-use-it-for",
+      "why-markdown",
+      "privacy-and-limits",
+      "start-converting"
+    ],
+    "density": "comfortable",
+    "motion": "subtle",
+    "motionMotifs": [
+      "",
+      "",
+      ""
+    ],
+    "typeScale": 1.5,
+    "headingWeight": 600,
+    "headingCase": "none",
+    "contentMeasure": 70,
+    "maxWidth": 1160,
+    "colors": {
+      "background": "#0e1a2b",
+      "surface": "#ffffff",
+      "text": "#111820",
+      "accent": "#c2410c",
+      "secondary": "#4a5361",
+      "gradient": {
+        "angle": 150,
+        "from": "#241f27",
+        "to": "#442622"
+      },
+      "font": "'Inter',system-ui,-apple-system,'Segoe UI',sans-serif",
+      "headingFont": "'Bricolage Grotesque','Inter',system-ui,sans-serif"
+    },
+    "variantDefaults": {
+      "hero": "",
+      "tool": "",
+      "cards": "",
+      "faq": "",
+      "actions": "",
+      "table": ""
+    },
+    "aestheticDirection": "",
+    "customDialect": {
+      "space": {
+        "related": 1,
+        "group": 1.1,
+        "section": 1.2
+      },
+      "displayFloorBoost": 1.05,
+      "textureOpacity": 0.05,
+      "motion": {
+        "duration": 0.6,
+        "distance": 1.05,
+        "ease": "cubic-bezier(0.3,0,0.2,1)"
+      }
+    },
+    "firstScreenBrief": "",
+    "brandVoice": {
+      "headline": "Website to Markdown",
+      "lede": "Paste HTML or a URL and get clean Markdown in your browser, no sign-up."
+    },
+    "signatureObject": "",
+    "subjectInventory": []
+  },
+  "composition": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "stack",
+          "variant": "深墨整场首屏带，包住题名与工作台",
+          "children": [
+            {
+              "type": "hero",
+              "variant": "一行紧凑工具题名，贴左内容边，无导语无徽章无图片",
+              "emphasis": "lead"
+            },
+            {
+              "type": "tool",
+              "variant": "一整块白色双栏工作台：左 40% 输入井与主按钮，右 60% Markdown 结果区，输入前结果留空",
+              "capability": "html-to-markdown"
+            },
+            {
+              "type": "statusStrip",
+              "variant": "贴工作台底边的一行 role=status 活文本，圆点加一句话"
+            },
+            {
+              "type": "prose",
+              "variant": "首屏短答，一段 40 词内，位于工作台之下",
+              "emphasis": "normal"
+            }
+          ]
+        },
+        {
+          "type": "actions",
+          "variant": "收尾只有一个带下划线的工具动词，指向本页 #tool"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "routeCompositions": {
+    "/pricing/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "stack",
+            "variant": "首屏：一行标题 + 月付年付切换 + 三张计划卡同屏",
+            "children": [
+              {
+                "type": "hero",
+                "variant": "一行页标题加冻结导语",
+                "emphasis": "lead"
+              },
+              {
+                "type": "table",
+                "variant": "Free / Pro / Team 三张卡并排，价格大字、额度、要点与 CTA；Pro 琥珀顶边与唯一实心按钮；月付年付",
+                "source": "plans"
+              },
+              {
+                "type": "table",
+                "variant": "功能对照表，表头下一条 2px 墨线，手机重排为带标签行卡",
+                "source": "comparison"
+              },
+              {
+                "type": "faq",
+                "variant": "单列问上答下折叠",
+                "source": "faq"
+              },
+              {
+                "type": "prose",
+                "variant": "结算方式与信任小字一行"
+              }
+            ]
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/contact/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 5,
+                "children": [
+                  {
+                    "type": "prose",
+                    "variant": "写什么、何时回的说明",
+                    "source": "what-to-write"
+                  },
+                  {
+                    "type": "prose",
+                    "variant": "联系边界",
+                    "source": "limits"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/privacy/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "prose",
+            "variant": "文档正文，贴左内容边",
+            "source": "on-your-device"
+          },
+          {
+            "type": "prose",
+            "source": "what-cloud-crawls-send"
+          },
+          {
+            "type": "prose",
+            "source": "payments"
+          },
+          {
+            "type": "prose",
+            "source": "questions"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/terms/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "prose",
+            "source": "the-service"
+          },
+          {
+            "type": "prose",
+            "source": "acceptable-use"
+          },
+          {
+            "type": "prose",
+            "source": "paid-plans"
+          },
+          {
+            "type": "prose",
+            "source": "liability"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/cookies/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "prose",
+            "source": "what-we-store"
+          },
+          {
+            "type": "prose",
+            "source": "sign-in-and-payment"
+          },
+          {
+            "type": "prose",
+            "source": "your-choices"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/refund/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "prose",
+            "source": "how-to-request"
+          },
+          {
+            "type": "prose",
+            "source": "cancelling"
+          },
+          {
+            "type": "prose",
+            "source": "what-refunds-cover"
+          },
+          {
+            "type": "prose",
+            "source": "billing-questions"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    }
+  },
+  "capabilities": [],
+  "toolSpecs": [
+    {
+      "id": "html-to-markdown",
+      "title": "HTML to Markdown",
+      "jtbd": "Convert pasted HTML or a local .html file into clean Markdown in the browser, preserving headings, nested lists, fenced code languages, tables, image alt text and absolute links, and stripping nav, ads, scripts and unsafe markup.",
+      "inputs": [
+        {
+          "id": "html-source",
+          "kind": "file",
+          "label": "Paste HTML or choose a local .html file",
+          "required": true
+        }
+      ],
+      "output": {
+        "label": "Markdown source and safe preview",
+        "description": "Markdown source with a safe preview beside it; copy or download .md"
+      },
+      "acceptance": [
+        {
+          "id": "basic",
+          "given": {},
+          "expect": [
+            {
+              "kind": "non-empty"
+            }
+          ],
+          "files": {
+            "html-source": {
+              "name": "sample.html",
+              "mimeType": "text/html",
+              "base64": "PGgxPlNhbXBsZSB0aXRsZTwvaDE+PHA+QSBzYW1wbGUgcGFyYWdyYWBoLTwvcHA+"
+            }
+          }
+        },
+        {
+          "id": "tables-and-code",
+          "given": {},
+          "expect": [
+            {
+              "kind": "contains",
+              "value": "|"
+            },
+            {
+              "kind": "not-contains",
+              "value": "<script"
+            }
+          ],
+          "files": {
+            "html-source": {
+              "name": "sample.html",
+              "mimeType": "text/html",
+              "base64": "PGgxPkhlYWRpbmc8L2gxPjx0YWJsZT48dHI+PGR0PkE8L2R0Pjx0ZD5CPC90ZD48L3RyPjwvdGFibGU+PHByZSBjbGFzcz0ibm90YXRpb24iPmFsbHw8L3ByPg=="
+            }
+          }
+        },
+        {
+          "id": "local-file",
+          "given": {},
+          "expect": [
+            {
+              "kind": "non-empty"
+            },
+            {
+              "kind": "not-contains",
+              "value": "<nav"
+            }
+          ],
+          "files": {
+            "html-source": {
+              "name": "local.html",
+              "mimeType": "text/html",
+              "base64": "PG5hdj5MaW5rIGE8L25hdj48c2NyaXB0PmFsZXJ0KDEpPC9zY3JpcHQ+"
+            }
+          }
+        }
+      ],
+      "execution": "client",
+      "privacy": "in-browser",
+      "privacyNote": "The conversion runs entirely in the browser; no input is uploaded or logged."
+    },
+    {
+      "id": "url-to-markdown",
+      "title": "URL to Markdown",
+      "jtbd": "Fetch a public HTTP(S) URL via a safe endpoint (per-hop redirect checks, private and metadata addresses rejected, robots honored, bounded time and bytes) and convert the returned HTML to Markdown in the browser, with paste fallback.",
+      "inputs": [
+        {
+          "id": "page-url",
+          "kind": "text",
+          "label": "Public page URL",
+          "required": true
+        }
+      ],
+      "output": {
+        "label": "Markdown for that page",
+        "description": "Clean Markdown with headings, lists, tables and code intact, plus a paste-HTML fallback on failure"
+      },
+      "acceptance": [
+        {
+          "id": "basic",
+          "given": {
+            "page-url": "https://example.com/docs"
+          },
+          "expect": [
+            {
+              "kind": "non-empty"
+            }
+          ]
+        },
+        {
+          "id": "normal-fetch",
+          "given": {
+            "page-url": "https://example.com/docs/start"
+          },
+          "expect": [
+            {
+              "kind": "contains",
+              "value": "#"
+            },
+            {
+              "kind": "not-contains",
+              "value": "<script"
+            }
+          ]
+        },
+        {
+          "id": "private-address",
+          "given": {
+            "page-url": "http://169.254.169.254/latest/meta-data/"
+          },
+          "expect": [
+            {
+              "kind": "contains",
+              "value": "refused"
+            }
+          ]
+        }
+      ],
+      "execution": "server",
+      "privacy": "upload-ephemeral",
+      "privacyNote": "Crawls send only the URL; local conversions stay on the device."
+    },
+    {
+      "id": "url-to-text",
+      "title": "URL to Text",
+      "jtbd": "Convert a public URL or pasted HTML to clean plain text in the browser: readable body text without nav, ads or Markdown syntax, through the same safe fetch path as the URL tool.",
+      "inputs": [
+        {
+          "id": "page-url",
+          "kind": "text",
+          "label": "Public page URL",
+          "required": true
+        }
+      ],
+      "output": {
+        "label": "Clean plain text",
+        "description": "Readable body text only, copyable and downloadable as .txt"
+      },
+      "acceptance": [
+        {
+          "id": "basic",
+          "given": {
+            "page-url": "https://example.com/docs/intro"
+          },
+          "expect": [
+            {
+              "kind": "non-empty"
+            }
+          ]
+        },
+        {
+          "id": "no-markdown-syntax",
+          "given": {
+            "page-url": "https://example.com/docs/table-page"
+          },
+          "expect": [
+            {
+              "kind": "not-contains",
+              "value": "| ---"
+            },
+            {
+              "kind": "not-contains",
+              "value": "## "
+            }
+          ]
+        }
+      ],
+      "execution": "server",
+      "privacy": "upload-ephemeral",
+      "privacyNote": "Only the URL is sent; the extracted text stays in the browser."
+    },
+    {
+      "id": "docs-to-markdown",
+      "title": "Docs to Markdown",
+      "jtbd": "Crawl a docs site same-origin from a directory or sitemap.xml with dedupe and page limits, convert each page to Markdown under the same fetch limits, and deliver a ZIP, a combined Markdown file with source index, and a failure report.",
+      "inputs": [
+        {
+          "id": "docs-root",
+          "kind": "text",
+          "label": "Docs directory or sitemap.xml URL",
+          "required": true
+        }
+      ],
+      "output": {
+        "label": "ZIP, combined Markdown with source index, failure report",
+        "description": "A ZIP of per-page .md files, one combined Markdown file with a source index, and a report of pages that failed"
+      },
+      "acceptance": [
+        {
+          "id": "basic",
+          "given": {
+            "docs-root": "https://example.com/docs/"
+          },
+          "expect": [
+            {
+              "kind": "non-empty"
+            }
+          ]
+        },
+        {
+          "id": "sitemap-run",
+          "given": {
+            "docs-root": "https://example.com/sitemap.xml"
+          },
+          "expect": [
+            {
+              "kind": "non-empty"
+            }
+          ]
+        },
+        {
+          "id": "partial-failure",
+          "given": {
+            "docs-root": "https://example.com/docs/"
+          },
+          "expect": [
+            {
+              "kind": "contains",
+              "value": "failed"
+            }
+          ]
+        }
+      ],
+      "execution": "server",
+      "privacy": "upload-ephemeral",
+      "privacyNote": "Cloud crawling sends only public URLs; it is the paid part of the product."
+    },
+    {
+      "id": "llms-txt-generator",
+      "title": "llms.txt generator",
+      "jtbd": "Generate an llms.txt for a public site by discovering its doc pages from a directory or sitemap under the same fetch limits, listing each page's title, URL and a one-line summary from its headings.",
+      "inputs": [
+        {
+          "id": "site-root",
+          "kind": "text",
+          "label": "Site directory or sitemap.xml URL",
+          "required": true
+        }
+      ],
+      "output": {
+        "label": "llms.txt",
+        "description": "An llms.txt file listing each documentation page's title, URL and one-line summary"
+      },
+      "acceptance": [
+        {
+          "id": "basic",
+          "given": {
+            "site-root": "https://example.com/docs/"
+          },
+          "expect": [
+            {
+              "kind": "non-empty"
+            }
+          ]
+        },
+        {
+          "id": "generate",
+          "given": {
+            "site-root": "https://example.com/sitemap.xml"
+          },
+          "expect": [
+            {
+              "kind": "contains",
+              "value": "http"
+            },
+            {
+              "kind": "contains",
+              "value": "# "
+            }
+          ]
+        }
+      ],
+      "execution": "server",
+      "privacy": "upload-ephemeral",
+      "privacyNote": "Discovery sends only the public site address."
+    }
+  ],
+  "runtimeRequirements": {
+    "requiresCapability": true,
+    "requiredCapabilityOperations": [],
+    "toolPromises": [
+      "Convert pasted HTML or a local .html file into clean Markdown in the browser, preserving headings, nested lists, fenced code languages, tables, image alt text and absolute links, and stripping nav, ads, scripts and unsafe markup.",
+      "Fetch a public HTTP(S) URL via a safe endpoint (per-hop redirect checks, private and metadata addresses rejected, robots honored, bounded time and bytes) and convert the returned HTML to Markdown in the browser, with paste fallback.",
+      "Convert a public URL or pasted HTML to clean plain text in the browser: readable body text without nav, ads or Markdown syntax, through the same safe fetch path as the URL tool.",
+      "Crawl a docs site same-origin from a directory or sitemap.xml with dedupe and page limits, convert each page to Markdown under the same fetch limits, and deliver a ZIP, a combined Markdown file with source index, and a failure report.",
+      "Generate an llms.txt for a public site by discovering its doc pages from a directory or sitemap under the same fetch limits, listing each page's title, URL and a one-line summary from its headings."
+    ],
+    "requiresAuth": true,
+    "requiresBilling": false
+  },
+  "publicSalesAllowed": false,
+  "runtimePrivacy": {
+    "analytics": "aggregate",
+    "requiresConsent": false
+  },
+  "demandSelectionHash": "b7866cd167961975fd3f7a1e16bffc725786bcf885eecb2c4fb0c41b3675db0b",
+  "assetPlan": [
+    {
+      "path": "/images/entities/home-example-heading.svg",
+      "subject": "The article title and its section headings",
+      "purpose": "",
+      "alt": "The article title and its section headings",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "home-example-heading",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/home-example-list.svg",
+      "subject": "Nested bullet points and ordered steps",
+      "purpose": "",
+      "alt": "Nested bullet points and ordered steps",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "home-example-list",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/home-example-code.svg",
+      "subject": "A code sample with a language tag",
+      "purpose": "",
+      "alt": "A code sample with a language tag",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "home-example-code",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/home-example-table.svg",
+      "subject": "A data table",
+      "purpose": "",
+      "alt": "A data table",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "home-example-table",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/home-example-image.svg",
+      "subject": "An image with a caption",
+      "purpose": "",
+      "alt": "An image with a caption",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "home-example-image",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/home-example-link.svg",
+      "subject": "A link inside the article",
+      "purpose": "",
+      "alt": "A link inside the article",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "home-example-link",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/home-example-quote.svg",
+      "subject": "A quotation set apart from the text",
+      "purpose": "",
+      "alt": "A quotation set apart from the text",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "home-example-quote",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/home-example-emphasis.svg",
+      "subject": "Bold and italic emphasis",
+      "purpose": "",
+      "alt": "Bold and italic emphasis",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "home-example-emphasis",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/html-you-can-copy-or-a-local-file.svg",
+      "subject": "HTML you can copy or a local file",
+      "purpose": "",
+      "alt": "HTML you can copy or a local file",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "HTML you can copy or a local file",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/a-public-url-for-one-page.svg",
+      "subject": "A public URL for one page",
+      "purpose": "",
+      "alt": "A public URL for one page",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "A public URL for one page",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/a-whole-documentation-site.svg",
+      "subject": "A whole documentation site",
+      "purpose": "",
+      "alt": "A whole documentation site",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "A whole documentation site",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/crawl-pages-per-month.svg",
+      "subject": "Crawl pages per month",
+      "purpose": "",
+      "alt": "Crawl pages per month",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "Crawl pages per month",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/batch-documentation-crawl-zip-combined-markdown-failure-report.svg",
+      "subject": "Batch documentation crawl (ZIP, combined Markdown, failure report)",
+      "purpose": "",
+      "alt": "Batch documentation crawl (ZIP, combined Markdown, failure report)",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "Batch documentation crawl (ZIP, combined Markdown, failure report)",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/recurring-page-updates.svg",
+      "subject": "Recurring page updates",
+      "purpose": "",
+      "alt": "Recurring page updates",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "Recurring page updates",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/metered-api-with-key-rotation.svg",
+      "subject": "Metered API with key rotation",
+      "purpose": "",
+      "alt": "Metered API with key rotation",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "Metered API with key rotation",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/clean-text-nav.svg",
+      "subject": "Navigation menus and sidebars",
+      "purpose": "",
+      "alt": "Navigation menus and sidebars",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "clean-text-nav",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/clean-text-ads.svg",
+      "subject": "Ads, banners and cookie notices",
+      "purpose": "",
+      "alt": "Ads, banners and cookie notices",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "clean-text-ads",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/clean-text-footers.svg",
+      "subject": "Footers and related-article blocks",
+      "purpose": "",
+      "alt": "Footers and related-article blocks",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "clean-text-footers",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/clean-text-headings.svg",
+      "subject": "Article headings",
+      "purpose": "",
+      "alt": "Article headings",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "clean-text-headings",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/clean-text-paragraphs.svg",
+      "subject": "Paragraphs and lists",
+      "purpose": "",
+      "alt": "Paragraphs and lists",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "clean-text-paragraphs",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/clean-text-links.svg",
+      "subject": "Links",
+      "purpose": "",
+      "alt": "Links",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "clean-text-links",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    }
+  ],
+  "recipeCss": ":root{--background:#0E1A2B;--surface:#FFFFFF;--surface-alt:#F1F3F6;--text:#111820;--text-soft:#4A5361;--text-invert:#FFFFFF;--text-invert-soft:#AEB8C6;--accent:#C2410C;--accent-strong:#9A3412;--line:#D8DEE6;--line-dark:#22344B;--ok:#1B7A4B;--err:#B42318;--radius:14px;--radius-inner:8px} html,body{background:var(--background);color:var(--text);font-family:'Inter',system-ui,sans-serif;font-size:17px;line-height:1.6} h1,h2,h3,.brand-name{font-family:'Bricolage Grotesque','Inter',system-ui,sans-serif} :focus-visible{outline:3px solid var(--accent);outline-offset:2px} .ss-header{background:var(--background);color:var(--text-invert);border-bottom:1px solid var(--line-dark)} .ss-hero{background:var(--background);color:var(--text-invert)} .ss-tool{background:var(--surface);border-radius:var(--radius);overflow:hidden} .ss-tool-top,.ss-tool-status{background:var(--surface-alt);border-color:var(--line)} .ss-tool-part.input{border-right:1px solid var(--line)} .ss-field textarea{border:2px solid var(--line);border-radius:var(--radius-inner);background:var(--surface)} .ss-field textarea:focus{outline:3px solid rgba(194,65,12,.35);border-color:var(--accent)} .ss-primary{min-height:52px;padding:0 26px;border:0;border-radius:var(--radius-inner);background:var(--accent);color:#FFFFFF;font-weight:600} .ss-primary:hover{background:var(--accent-strong)} .ss-primary:active{transform:translateY(1px);background:#7C2D12} .ss-primary[aria-disabled=true]{background:#E3E7EC;color:#616B79;cursor:not-allowed} .ss-secondary{min-height:44px;padding:0 18px;border:2px solid var(--line);border-radius:var(--radius-inner);background:var(--surface);color:var(--text);font-weight:600} .ss-secondary:hover{background:var(--surface-alt);border-color:#B9C2CE} @media (max-width:899px){.ss-tool-body{flex-direction:column}.ss-tool-part.input{border-right:0;border-bottom:1px solid var(--line)}} @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}",
+  "qualityContractVersion": "site-factory-v2.1@2.1.0",
+  "runtimeCapabilityTruth": {
+    "executableCapabilityIds": [
+      "html-to-markdown",
+      "url-to-markdown",
+      "url-to-text",
+      "docs-to-markdown",
+      "llms-txt-generator"
+    ],
+    "authE2E": false,
+    "billingE2E": false,
+    "backendMode": "WORKER_REQUIRED"
+  },
+  "fontLinks": [
+    "https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap",
+    "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;700&display=swap"
+  ],
+  "ogImage": null,
+  "brandLogo": "/brand/logo.svg",
+  "footerGroups": [
+    {
+      "title": "Tools",
+      "links": [
+        {
+          "label": "HTML to Markdown",
+          "href": "/html-to-markdown/"
+        },
+        {
+          "label": "URL to Markdown",
+          "href": "/url-to-markdown/"
+        },
+        {
+          "label": "URL to Text",
+          "href": "/url-to-text/"
+        },
+        {
+          "label": "Docs to Markdown",
+          "href": "/docs-to-markdown/"
+        },
+        {
+          "label": "llms.txt generator",
+          "href": "/llms-txt-generator/"
+        }
+      ]
+    },
+    {
+      "title": "Site",
+      "links": [
+        {
+          "label": "Pricing",
+          "href": "/pricing/"
+        },
+        {
+          "label": "Contact",
+          "href": "/contact/"
+        }
+      ]
+    },
+    {
+      "title": "Legal",
+      "links": [
+        {
+          "label": "Privacy",
+          "href": "/privacy/"
+        },
+        {
+          "label": "Terms",
+          "href": "/terms/"
+        },
+        {
+          "label": "Cookie Policy",
+          "href": "/cookies/"
+        },
+        {
+          "label": "Refunds and Cancellation",
+          "href": "/refund/"
+        }
+      ]
+    }
+  ],
+  "footerNote": "Website to MD is an independent site run by its owner. Free conversions run on your own device; cloud crawls send only the page address you give them. Estimates and limits are stated as estimates.",
+  "freeFirstLaunch": {
+    "reason": "no_domain",
+    "deferred": [
+      "own_domain",
+      "google_sign_in"
+    ]
+  },
+  "analyticsTags": {
+    "ga4": "G-Y3LSTLSRZM",
+    "clarity": "zx2355b14g",
+    "gtm": "GTM-KPNR5C2K",
+    "plausible": {
+      "src": "https://plausible.shipsolo.io/js/script.js",
+      "domain": "websitetomd.com"
+    }
+  }
+}

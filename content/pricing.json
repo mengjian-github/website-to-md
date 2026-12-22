@@ -1,0 +1,172 @@
+{
+  "title": "Website to MD Pricing — Pro & Team Plans",
+  "description": "Plans for batch documentation crawls, recurring updates and a metered API with key rotation. The free on-device converter stays free, no account needed.",
+  "h1": "Pricing",
+  "heroText": "The free converter handles single pages on your own device and always will. These plans are for the cloud side: batch documentation crawls, recurring updates and a metered API, priced by how many pages the crawler converts for you each month.",
+  "ctas": [
+    {
+      "label": "Use the free tool",
+      "href": "/",
+      "primary": false
+    },
+    {
+      "label": "Start Pro",
+      "href": "/pricing/",
+      "primary": true
+    },
+    {
+      "label": "Start Pro yearly",
+      "href": "/pricing/",
+      "primary": false
+    },
+    {
+      "label": "Start Team",
+      "href": "/pricing/",
+      "primary": false
+    },
+    {
+      "label": "Start Team yearly",
+      "href": "/pricing/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "plans",
+      "title": "Plans",
+      "body": "Every paid plan is a monthly allowance of crawl pages — one crawl page is one page fetched and converted through the site's cloud crawler. Pick the size that matches how many pages you need per month; the converter itself is identical on every plan.",
+      "items": [
+        {
+          "title": "Free",
+          "body": "Single URL conversions, pasted HTML and local files, all converted on your device. No account, no daily count, no card."
+        },
+        {
+          "title": "Pro",
+          "body": "For one person converting a documentation site or keeping a mirror current. First month for new customers — $5, then $9/mo. 5,000 crawl pages a month, batch crawling with ZIP and combined output, recurring page updates, metered API with key rotation."
+        },
+        {
+          "title": "Pro yearly",
+          "body": "The same 5,000 crawl pages a month for one person, billed once a year. $7.17/mo, save 20% — billed $86 yearly."
+        },
+        {
+          "title": "Team",
+          "body": "For a group with a bigger docs estate or heavier API use. $29/mo for 20,000 crawl pages a month, everything Pro includes."
+        },
+        {
+          "title": "Team yearly",
+          "body": "The same 20,000 crawl pages a month for a group, billed once a year. $24.17/mo, save 17% — billed $290 yearly."
+        }
+      ]
+    },
+    {
+      "id": "comparison",
+      "title": "How the plans differ",
+      "body": "One table: the limits that actually change between plans.",
+      "table": {
+        "caption": "Plan comparison",
+        "columns": [
+          "What changes",
+          "Free",
+          "Pro",
+          "Team"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Crawl pages per month",
+              "0",
+              "5,000",
+              "20,000"
+            ],
+            "status": "working"
+          },
+          {
+            "cells": [
+              "Batch documentation crawl (ZIP, combined Markdown, failure report)",
+              "—",
+              "Yes",
+              "Yes"
+            ],
+            "status": "working"
+          },
+          {
+            "cells": [
+              "Recurring page updates",
+              "—",
+              "Yes",
+              "Yes"
+            ],
+            "status": "working"
+          },
+          {
+            "cells": [
+              "Metered API with key rotation",
+              "—",
+              "Yes",
+              "Yes"
+            ],
+            "status": "working"
+          }
+        ],
+        "lastCheckedAt": "2026-12-22"
+      }
+    },
+    {
+      "id": "faq",
+      "title": "Billing questions",
+      "body": "The short answers. Anything else, the contact form reaches the site's owner."
+    }
+  ],
+  "faq": [
+    {
+      "question": "What exactly is one crawl page?",
+      "answer": "One page the site's cloud crawler fetches over HTTP(S) and converts for you. Work you do on your own device — pasted HTML, local files, single free URL conversions — never touches the crawler and never uses an allowance."
+    },
+    {
+      "question": "What happens when I use up my monthly crawl pages?",
+      "answer": "You see an honest message, not a broken result. You can upgrade to a larger plan, or keep working the free way on your device until the allowance resets at the start of the next month."
+    },
+    {
+      "question": "Can I cancel a subscription?",
+      "answer": "Yes, any time. Cancelling stops future charges and keeps your plan active until the end of the period you already paid for, with your crawl pages usable until then."
+    },
+    {
+      "question": "A charge looks wrong. What now?",
+      "answer": "Payments run through Stripe. If a charge doesn't match what this page shows, write through the form on the contact page with the date and amount, and it gets looked at and refunded when the charge was made in error."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Product",
+        "name": "Website to MD Pro",
+        "description": "Cloud plan for batch documentation crawls, recurring updates and a metered API with key rotation.",
+        "brand": {
+          "@type": "Brand",
+          "name": "Website to MD"
+        },
+        "offers": {
+          "@type": "AggregateOffer",
+          "priceCurrency": "USD",
+          "lowPrice": "5",
+          "highPrice": "290",
+          "offerCount": "4"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What exactly is one crawl page?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "One page the site's cloud crawler fetches over HTTP(S) and converts for you. Work you do on your own device never uses an allowance."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

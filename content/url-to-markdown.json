@@ -1,0 +1,173 @@
+{
+  "title": "URL to Markdown — Free Web Page Converter | Website to MD",
+  "description": "Free URL to Markdown converter. Paste a public link, get clean Markdown with headings, lists, tables and code intact. No sign-up — copy or download the .md.",
+  "h1": "URL to Markdown",
+  "heroText": "This free URL to Markdown converter turns any public web address into clean Markdown that keeps the page's structure — the headings, lists, tables and code samples all survive the trip. The conversion runs in your browser, costs nothing and needs no sign-up, and the result is yours to copy or keep.",
+  "ctas": [
+    {
+      "label": "Convert a URL to Markdown",
+      "href": "/url-to-markdown/",
+      "primary": true
+    },
+    {
+      "label": "Paste HTML instead",
+      "href": "/html-to-markdown/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "tool",
+      "title": "Convert a URL to Markdown",
+      "body": "Enter one public web address above. The page is fetched through a checked connection and converted in your browser, and the Markdown it returns is ready to copy or download .md straight away."
+    },
+    {
+      "id": "what-happens-on-fetch",
+      "title": "What happens when a URL is fetched",
+      "body": "Every address goes through the same guarded path before any HTML reaches your browser. The checks run in order, and a page that fails one stops there.",
+      "steps": [
+        {
+          "title": "The address is checked",
+          "body": "Only http and https addresses go forward; a URL carrying a username, password or any other scheme is refused before any request leaves."
+        },
+        {
+          "title": "Redirects are validated hop by hop",
+          "body": "Every redirect target is checked again, so a page cannot bounce the request to a private, local or cloud-metadata address."
+        },
+        {
+          "title": "Robots rules and limits hold",
+          "body": "The fetch honors the site's robots rules and stops at fixed time and size bounds instead of pulling an unbounded page."
+        },
+        {
+          "title": "Conversion happens on your device",
+          "body": "Only the fetched HTML crosses the wire; turning it into clean Markdown runs entirely in your browser, and the finished file never leaves your device unless you copy or download it."
+        }
+      ]
+    },
+    {
+      "id": "failure-and-fallback",
+      "title": "When a fetch fails",
+      "body": "A failed fetch says why, in plain words: the site refused the request, its robots rules disallow it, the address pointed somewhere private, or it took too long to answer.",
+      "items": [
+        {
+          "title": "Paste the source instead",
+          "body": "Open the page, view its source, copy the HTML and paste it into the [HTML to Markdown](/html-to-markdown/) converter — no fetch needed."
+        },
+        {
+          "title": "Save the file locally",
+          "body": "Browsers can save any page you can see as an .html file, and that file converts locally with the same tool."
+        }
+      ]
+    },
+    {
+      "id": "what-you-get-back",
+      "title": "What the Markdown keeps",
+      "body": "An article with a heading hierarchy, a two-level list, a data table and a code sample comes through as real Markdown, not flattened text.",
+      "items": [
+        {
+          "title": "Headings keep their level",
+          "body": "H2 stays ## and H3 stays ###, so the document outline survives."
+        },
+        {
+          "title": "Lists keep their depth",
+          "body": "Nested bullet and numbered lists are indented to match the page."
+        },
+        {
+          "title": "Tables become Markdown tables",
+          "body": "Header rows and cell contents carry over for small data tables."
+        },
+        {
+          "title": "Code keeps its language",
+          "body": "Fenced code blocks keep the language tag, so highlighting still works after pasting."
+        },
+        {
+          "title": "Links and images stay traceable",
+          "body": "Every link is absolute, image alt text is preserved, and the source URL is recorded at the top of the file."
+        }
+      ]
+    },
+    {
+      "id": "more-than-one-page",
+      "title": "More than one page",
+      "body": "For a whole documentation site, the [Docs to Markdown](/docs-to-markdown/) crawler converts a batch of pages into one ZIP with a source index. If you publish docs for AI tools, the [llms.txt generator](/llms-txt-generator/) builds the index file those tools look for. Larger or recurring crawl jobs are the [Pro plan](/pricing/)."
+    },
+    {
+      "id": "convert-a-url-now",
+      "title": "Convert a URL now",
+      "body": "One address is all it takes — paste it above and the Markdown is yours."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Why does a converted page sometimes come back almost empty?",
+      "answer": "Some sites build their content with JavaScript after the page loads, so the HTML the server returns holds little text. Open the page in your browser, save it once it has loaded, and convert that file with the HTML to Markdown converter instead."
+    },
+    {
+      "question": "Can I convert a page that sits behind a login?",
+      "answer": "No. The fetcher never signs in and never works around access controls, so members-only pages are out of reach by design. If you can see the page yourself, save it as an .html file and convert that local copy instead."
+    },
+    {
+      "question": "Do you keep the addresses I convert?",
+      "answer": "No. The addresses you convert are not logged or tracked, and a converted file leaves the server with the response. The [privacy policy](/privacy/) states this in full."
+    },
+    {
+      "question": "When should I use URL to Text instead?",
+      "answer": "When you want the words without the syntax. The [URL to Text](/url-to-text/) extractor returns the same page as plain readable text — no heading marks, tables or link formatting — which suits quoting, notes and reading."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "Website to MD — URL to Markdown",
+        "url": "https://websitetomd.com/url-to-markdown/",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Any (web browser)",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "description": "Free URL to Markdown converter. Paste a public link, get clean Markdown with headings, lists, tables and code intact. No sign-up."
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Why does a converted page sometimes come back almost empty?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Some sites build their content with JavaScript after the page loads, so the HTML the server returns holds little text. Open the page in your browser, save it once it has loaded, and convert that file with the HTML to Markdown converter instead."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I convert a page that sits behind a login?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. The fetcher never signs in and never works around access controls, so members-only pages are out of reach by design. If you can see the page yourself, save it as an .html file and convert that local copy instead."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Do you keep the addresses I convert?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. The addresses you convert are not logged or tracked, and a converted file leaves the server with the response. The privacy policy states this in full."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "When should I use URL to Text instead?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "When you want the words without the syntax. The URL to Text extractor returns the same page as plain readable text — no heading marks, tables or link formatting — which suits quoting, notes and reading."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
