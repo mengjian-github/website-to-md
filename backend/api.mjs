@@ -9,17 +9,49 @@ const MAX_REDIRECTS = 5;
 
 function json(body, status, extraHeaders) {
   const headers = new Headers({ "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
-  if (extraHeaders) for (const [k, v] of extraHeaders) headers.set(k, v);
+  if (extraHeaders) {
+    for (const h of extraHeaders) {
+      if (typeof h === "string") headers.append(h);
+      else headers.set(h[0], h[1]);
+    }
+  }
   return new Response(JSON.stringify(body), { status, headers });
 }
 
 function sessionId(request, env) {
+  // Reads the shipsite_sessions table written by lib/shipsite-auth.mjs:
+  // token_hash is the SHA-256 hex of the shipsite_session cookie token.
+  const token = cookieValue(request, "shipsite_session");
+  if (!token) return null;
+  return token;
+}
+
+function cookieValue(request, name) {
   const cookie = request.headers.get("Cookie") ?? "";
-  const m = /(?:^|;\s*)wtmd_session=([^;]+)/.exec(cookie);
-  if (!m) return null;
-  // Sessions are minted only by the Google sign-in flow. No keys yet means
-  // no valid session value can exist; treat anything unsigned as absent.
-  return null;
+  const m = new RegExp("(?:^|;\\s*)" + name.replace(/[.$?*|{}()\\[\]\/+^]/g, "\\$&") + "=([^;]+)").exec(cookie);
+  return m ? decodeURIComponent(m[1]) : null;
+}
+
+async function sha256Hex(value) {
+  const mac = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return Array.from(new Uint8Array(mac), n => n.toString(16).padStart(2, "0")).join("");
+}
+
+// Returns the unexpired shipsite_sessions row for the visitor's cookie, or null.
+async function currentSession(request, env) {
+  const token = sessionId(request, env);
+  if (!token || !env.DB) return null;
+  const tokenHash = await sha256Hex(token);
+  try {
+    const row = await env.DB.prepare(
+      "SELECT id, user_sub, user_email, expires_at FROM shipsite_sessions WHERE token_hash = ?"
+    ).bind(tokenHash).first();
+    if (!row) return null;
+    if (row.expires_at && new Date(row.expires_at).getTime() <= Date.now()) return null;
+    return row;
+  } catch {
+    return null;
+  }
 }
 
 const PRIVATE_HOST =
@@ -104,6 +136,45 @@ async function remainingCrawl(env, accountId) {
 }
 
 // ---------- route handlers ----------
+
+// GET /api/auth/me — session row comes from shipsite_sessions, written by
+// lib/shipsite-auth.mjs. No unexpired session: 401 {"signedIn":false}.
+async function authMe(request, env) {
+  const session = await currentSession(request, env);
+  if (!session) return json({ signedIn: false }, 401);
+  return json({
+    signedIn: true,
+    user: {
+      email: session.user_email ?? null,
+      name: session.user_email ? session.user_email.split("@")[0] : null,
+      picture: null
+    },
+    plan: "free",
+    subscription: false
+  });
+}
+
+// POST /api/auth/logout — delete the session row, clear the cookies, then
+// 303 to / for browser navigation and JSON for fetch.
+async function authLogout(request, env) {
+  const token = sessionId(request, env);
+  if (token && env.DB) {
+    try {
+      const tokenHash = await sha256Hex(token);
+      await env.DB.prepare("DELETE FROM shipsite_sessions WHERE token_hash = ?").bind(tokenHash).run();
+    } catch { /* table may not exist yet: nothing to delete */ }
+  }
+  const cleared = [
+    "shipsite_session=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax",
+    "shipsite_session_hint=; Path=/; Max-Age=0; Secure; SameSite=Lax"
+  ];
+  const wantsJson = (request.headers.get("Accept") ?? "").includes("application/json") ||
+    request.headers.get("X-Requested-With") === "fetch";
+  if (wantsJson) return json({ ok: true }, 200, cleared);
+  const logoutHeaders = new Headers({ Location: "/", "Cache-Control": "no-store" });
+  for (const c of cleared) logoutHeaders.append("Set-Cookie", c);
+  return new Response(null, { status: 303, headers: logoutHeaders });
+}
 
 async function authConfig() {
   return json({ sign_in_ready: false, methods: ["google"], ready: false });
@@ -198,18 +269,107 @@ async function payPlan(request, env) {
   });
 }
 
-async function payWebhook(request, env) {
-  const secret = env.PAYMENT_SECRET_KEY;
-  const signature = request.headers.get("X-Webhook-Signature") ?? request.headers.get("Stripe-Signature");
-  if (!secret || !signature) return json({ error: "bad_signature" }, 400);
-  const body = await request.text();
+// Verifies a Stripe-Signature header (t=…,v1=…, HMAC-SHA256 over "t.body")
+// against STRIPE_WEBHOOK_SECRET. Returns the parsed event or null.
+async function verifyStripeSignature(request, body, env) {
+  const secret = env?.STRIPE_WEBHOOK_SECRET;
+  const header = request.headers.get("Stripe-Signature");
+  if (!secret || !header) return null;
+  const parts = Object.fromEntries(header.split(",").map(p => p.split("=").map(s => s.trim())));
+  const t = parts.t;
+  if (!t || !parts.v1) return null;
+  if (Math.abs(Date.now() / 1000 - Number(t)) > 300) return null;
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  const mac = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(body));
+  const mac = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(t + "." + body));
   const expected = Array.from(new Uint8Array(mac), n => n.toString(16).padStart(2, "0")).join("");
-  if (expected !== signature) return json({ error: "bad_signature" }, 400);
-  // Verified webhooks are only produced by this site's own checkout, which
-  // does not exist while sales are paused; nothing to grant.
-  return json({ ok: true, ignored: true }, 200);
+  if (expected !== parts.v1) return null;
+  try { return JSON.parse(body); } catch { return null; }
+}
+
+function env_secret(env, name) { return env?.[name]; }
+
+async function ensureFulfillTables(env) {
+  await env.DB.prepare(
+    "CREATE TABLE IF NOT EXISTS shipsite_fulfilled_events (event_id TEXT PRIMARY KEY, applied_at TEXT NOT NULL)"
+  ).run();
+  await env.DB.prepare(
+    "CREATE TABLE IF NOT EXISTS shipsite_entitlements (" +
+    "id TEXT PRIMARY KEY, project_id TEXT NOT NULL, order_id TEXT, user_email TEXT, tier TEXT, period TEXT, " +
+    "amount_usd REAL, currency TEXT, livemode INTEGER, status TEXT NOT NULL, " +
+    "stripe_event_id TEXT, stripe_session_id TEXT, stripe_subscription_id TEXT, stripe_payment_intent TEXT, " +
+    "created_at TEXT NOT NULL, updated_at TEXT NOT NULL)"
+  ).run();
+}
+
+// Shared Stripe fulfillment for both entry points: /api/pay/webhook (verified
+// with STRIPE_WEBHOOK_SECRET) and /api/pay/relay (verified by
+// handleShipsiteRelay). `event` is ALREADY VERIFIED — no signature or relay
+// secret is checked here. Dedupes by Stripe event id across both paths.
+export async function fulfillStripeEvent(event, env) {
+  if (!event?.id || !env?.DB) return false;
+  await ensureFulfillTables(env);
+  const applied = await env.DB.prepare(
+    "SELECT event_id FROM shipsite_fulfilled_events WHERE event_id = ?"
+  ).bind(event.id).first();
+  if (applied) return { received: true, duplicate: true };
+
+  const meta = event.data?.object?.metadata ?? {};
+  const projectId = env.SHIPSITE_PROJECT_ID ?? null;
+  const claimed = !meta.shipsite_project_id || meta.shipsite_project_id === projectId;
+  if (!claimed) return { received: true, ignored: true }; // another site's event: ack, no side effects
+
+  const now = new Date().toISOString();
+  const obj = event.data?.object ?? {};
+  const orderId = meta.order_id ?? null;
+  const tierId = meta.shipsite_tier_id ?? null;
+
+  if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
+    if (obj.payment_status && obj.payment_status !== "paid" && event.type === "checkout.session.completed") {
+      return { received: true, ignored: true };
+    }
+    await env.DB.prepare(
+      "INSERT INTO shipsite_entitlements (id, project_id, order_id, user_email, tier, period, amount_usd, currency, livemode, status, stripe_event_id, stripe_session_id, stripe_payment_intent, created_at, updated_at) " +
+      "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) " +
+      "ON CONFLICT(id) DO UPDATE SET status = excluded.status, updated_at = excluded.updated_at"
+    ).bind(
+      orderId ?? obj.id ?? event.id, projectId, orderId,
+      obj.customer_details?.email ?? obj.customer_email ?? null,
+      tierId, meta.period ?? null,
+      typeof obj.amount_total === "number" ? obj.amount_total / 100 : null,
+      obj.currency ?? null, event.livemode ? 1 : 0,
+      "active", event.id, obj.id ?? null, obj.payment_intent ?? null, now, now
+    ).run();
+  } else if (event.type === "customer.subscription.deleted" || event.type === "customer.subscription.updated") {
+    await env.DB.prepare(
+      "UPDATE shipsite_entitlements SET status = ?, updated_at = ? WHERE stripe_subscription_id = ? AND project_id = ?"
+    ).bind(
+      event.type === "customer.subscription.deleted" || obj.status === "canceled" ? "canceled" : "active",
+      now, obj.id ?? "", projectId
+    ).run();
+  } else if (event.type === "charge.refunded") {
+    await env.DB.prepare(
+      "UPDATE shipsite_entitlements SET status = 'refunded', updated_at = ? WHERE (stripe_payment_intent = ? OR id = ?) AND project_id = ?"
+    ).bind(now, obj.payment_intent ?? "", meta.order_id ?? "", projectId).run();
+  }
+  // Other event types: acknowledged, no side effects.
+
+  // Mark applied only after the DB writes above committed.
+  await env.DB.prepare("INSERT INTO shipsite_fulfilled_events (event_id, applied_at) VALUES (?, ?)")
+    .bind(event.id, now).run();
+  return { received: true };
+}
+
+async function payWebhook(request, env) {
+  const body = await request.text();
+  const event = await verifyStripeSignature(request, body, env);
+  if (!event) return json({ error: "bad_signature" }, 400);
+  try {
+    const result = await fulfillStripeEvent(event, env);
+    if (!result) return json({ error: "fulfillment_failed" }, 500);
+    return json(result, 200);
+  } catch (err) {
+    return json({ error: "fulfillment_failed", detail: String(err?.message ?? err).slice(0, 200) }, 500);
+  }
 }
 
 async function payCheckout(request, env) {
@@ -279,6 +439,8 @@ export async function handleApi(request, env, ctx) {
   const method = request.method.toUpperCase();
   const route = method + " " + path;
   if (path === "/api/auth/config" && method === "GET") return authConfig();
+  if (path === "/api/auth/me") return method === "GET" ? authMe(request, env) : json({ error: "method_not_allowed" }, 405);
+  if (path === "/api/auth/logout") return method === "POST" ? authLogout(request, env) : json({ error: "method_not_allowed" }, 405);
   if (path.startsWith("/api/auth/google/start")) return authStart(request);
   if (path === "/api/fetch") return method === "POST" ? fetchPage(request) : json({ error: "method_not_allowed" }, 405);
   if (path === "/api/crawl") return method === "POST" ? crawl(request, env) : json({ error: "method_not_allowed" }, 405);

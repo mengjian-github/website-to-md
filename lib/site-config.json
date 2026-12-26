@@ -1474,6 +1474,7 @@
   ],
   "footerNote": "Website to MD is an independent site run by its owner. Free conversions run on your own device; cloud crawls send only the page address you give them. Estimates and limits are stated as estimates.",
   "contactEmail": "hello@websitetomd.com",
+  "attribution": false,
   "freeFirstLaunch": {
     "reason": "no_domain",
     "deferred": [
@@ -1481,7 +1482,6 @@
       "google_sign_in"
     ]
   },
-  "attribution": false,
   "analyticsTags": {
     "ga4": "G-Y3LSTLSRZM",
     "clarity": "zx2355b14g",
