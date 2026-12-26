@@ -103,6 +103,83 @@ async function remainingCrawl(env, accountId) {
   return row ? row.used : 0;
 }
 
+// ---------- session handlers (fallback when the platform broker is unbound) ----------
+// lib/shipsite-auth.mjs serves /api/auth/me and /api/auth/logout itself when
+// the unified Google broker is bound; these handlers run only when it returns
+// null, and read the same shipsite_sessions rows the module writes.
+function shipsiteSessionToken(request) {
+  const cookie = request.headers.get("Cookie") ?? "";
+  const m = /(?:^|;\s*)shipsite_session=([^;]+)/.exec(cookie);
+  return m ? decodeURIComponent(m[1]) : null;
+}
+
+async function tokenHashHex(token) {
+  const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
+  return Array.from(new Uint8Array(bytes), n => n.toString(16).padStart(2, "0")).join("");
+}
+
+async function authMe(request, env) {
+  const token = shipsiteSessionToken(request);
+  if (!token || !env.DB) return json({ signedIn: false }, 401);
+  try {
+    const row = await env.DB.prepare(
+      "SELECT id, user_sub, user_email, expires_at FROM shipsite_sessions WHERE token_hash = ? LIMIT 1"
+    ).bind(await tokenHashHex(token)).first();
+    if (!row) return json({ signedIn: false }, 401);
+    let expMs = typeof row.expires_at === "number" ? row.expires_at : Date.parse(String(row.expires_at || ""));
+    if (typeof row.expires_at === "number" && expMs < 1e12) expMs *= 1000;
+    if (!Number.isFinite(expMs) || expMs <= Date.now()) return json({ signedIn: false }, 401);
+    let name = null, picture = null;
+    try {
+      const identity = await env.DB.prepare(
+        "SELECT name, picture FROM shipsite_bridge_identities WHERE user_sub = ? LIMIT 1"
+      ).bind(row.user_sub).first();
+      if (identity) { name = identity.name || null; picture = identity.picture || null; }
+    } catch { /* identity table optional */ }
+    let plan = "free", subscription = false;
+    try {
+      const ent = await env.DB.prepare(
+        "SELECT tier FROM shipsite_plans WHERE client_ref = ? AND status = 'active' ORDER BY current_period_end DESC LIMIT 1"
+      ).bind(row.id).first();
+      if (ent && ent.tier) { plan = String(ent.tier); subscription = true; }
+    } catch { /* plan table optional */ }
+    return json({ signedIn: true, user: { email: row.user_email, name, picture }, plan, subscription }, 200);
+  } catch {
+    return json({ signedIn: false }, 401);
+  }
+}
+
+async function authLogout(request, env) {
+  const token = shipsiteSessionToken(request);
+  if (token && env.DB) {
+    try {
+      await env.DB.prepare("DELETE FROM shipsite_sessions WHERE token_hash = ?").bind(await tokenHashHex(token)).run();
+    } catch { /* best-effort session cleanup */ }
+  }
+  const headers = new Headers({ "Cache-Control": "no-store", Pragma: "no-cache" });
+  headers.append("Set-Cookie", "shipsite_session=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax");
+  headers.append("Set-Cookie", "shipsite_session_hint=; Path=/; Max-Age=0; SameSite=Lax");
+  const accept = request.headers.get("Accept") ?? "";
+  const wantsJson = accept.includes("application/json") || request.headers.get("X-Requested-With") === "fetch" ||
+    (request.headers.get("sec-fetch-mode") || "").toLowerCase() !== "navigate" && request.method === "POST";
+  if (wantsJson) {
+    headers.set("Content-Type", "application/json; charset=utf-8");
+    return new Response(JSON.stringify({ ok: true }), { status: 200, headers });
+  }
+  headers.set("Location", "/");
+  return new Response(null, { status: 303, headers });
+}
+
+// No provider configured: sign-in is unavailable on this site, never a dead
+// link. Browser navigation redirects back with the reason; fetch gets a 409.
+async function authUnavailable(request) {
+  const accept = request.headers.get("Accept") ?? "";
+  const wantsJson = accept.includes("application/json") || request.headers.get("X-Requested-With") === "fetch" ||
+    new URL(request.url).searchParams.get("format") === "json";
+  if (wantsJson) return json({ error: "google_auth_not_configured" }, 409);
+  return new Response(null, { status: 302, headers: { Location: "/?sign_in=google_auth_not_configured", "Cache-Control": "no-store" } });
+}
+
 // ---------- route handlers ----------
 
 async function authConfig() {
@@ -198,18 +275,221 @@ async function payPlan(request, env) {
   });
 }
 
-async function payWebhook(request, env) {
-  const secret = env.PAYMENT_SECRET_KEY;
-  const signature = request.headers.get("X-Webhook-Signature") ?? request.headers.get("Stripe-Signature");
-  if (!secret || !signature) return json({ error: "bad_signature" }, 400);
-  const body = await request.text();
+function parseStripeSignatureHeader(header) {
+  const out = {};
+  for (const part of header.split(",")) {
+    const i = part.indexOf("=");
+    if (i > 0) out[part.slice(0, i).trim()] = part.slice(i + 1).trim();
+  }
+  return out;
+}
+
+async function verifyStripeSignature(request, body, secret) {
+  if (!secret || typeof body !== "string") return false;
+  const header = request.headers.get("Stripe-Signature");
+  if (!header) return false;
+  const parsed = parseStripeSignatureHeader(header);
+  const timestamp = parsed.t;
+  const signature = parsed.v1;
+  if (!timestamp || !signature) return false;
+  const age = Math.abs(Date.now() / 1000 - Number(timestamp));
+  if (!Number.isFinite(age) || age > 600) return false;
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  const mac = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(body));
+  const mac = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`${timestamp}.${body}`));
   const expected = Array.from(new Uint8Array(mac), n => n.toString(16).padStart(2, "0")).join("");
-  if (expected !== signature) return json({ error: "bad_signature" }, 400);
-  // Verified webhooks are only produced by this site's own checkout, which
-  // does not exist while sales are paused; nothing to grant.
-  return json({ ok: true, ignored: true }, 200);
+  return expected === signature;
+}
+
+function stripeEventProjectOk(event, env) {
+  // Only events carrying this project's tag may grant anything here.
+  const metadata = event?.data?.object?.metadata ?? {};
+  const tagged = metadata.shipsite_project_id;
+  const expected = env.SHIPSITE_PROJECT_ID ?? "";
+  if (!expected) return false;
+  // Untagged legacy events from this account's own checkout are accepted;
+  // a tag naming another project never is.
+  return tagged == null || tagged === "" || String(tagged) === expected;
+}
+
+function entitlementPeriodEnd(seconds) {
+  return typeof seconds === "number" && seconds > 0 ? seconds : null;
+}
+
+// Shared Stripe fulfillment. `event` is ALREADY VERIFIED: no signature or
+// relay-secret check happens here. Both /api/pay/webhook and /api/pay/relay
+// (via worker.mjs's handleShipsiteRelay mount) call it, and both dedupe on
+// the Stripe event id through shipsite_fulfilled_events, so a retry on
+// either path grants once. Returns true only after the DB writes commit;
+// throws on failure so the caller answers with its failure status.
+export async function fulfillStripeEvent(event, env) {
+  if (!env?.DB) throw new Error("fulfillment_db_missing");
+  const type = String(event?.type ?? "");
+  const eventId = typeof event?.id === "string" ? event.id : "";
+  if (!eventId) return false;
+  const object = event?.data?.object ?? {};
+  const metadata = object.metadata ?? {};
+  const projectId = env.SHIPSITE_PROJECT_ID ?? "";
+  const nowMs = Date.now();
+
+  // Facts preserved across paths: order, buyer, tier, price/currency,
+  // amount, livemode, subscription, refunds, entitlements.
+  const orderId = typeof metadata.order_id === "string" && metadata.order_id ? metadata.order_id : null;
+  const tierId = typeof metadata.shipsite_tier_id === "string" && metadata.shipsite_tier_id ? metadata.shipsite_tier_id : null;
+  const seen = await env.DB.prepare("SELECT event_id FROM shipsite_fulfilled_events WHERE event_id = ?").bind(eventId).first();
+  if (seen) return true;
+
+  const writes = [];
+  const stampOrder = (orderIdToStamp, fields) => {
+    if (!orderIdToStamp) return;
+    writes.push(env.DB.prepare(
+      `INSERT INTO shipsite_orders (order_id, provider, provider_order_id, stripe_event_id, tier, period, buyer_email, currency, amount_paid, livemode, status, subscription_id, current_period_end, project_id, updated_at)
+       VALUES (?, 'stripe', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(order_id) DO UPDATE SET
+         stripe_event_id = excluded.stripe_event_id, tier = excluded.tier, status = excluded.status,
+         subscription_id = COALESCE(excluded.subscription_id, shipsite_orders.subscription_id),
+         current_period_end = COALESCE(excluded.current_period_end, shipsite_orders.current_period_end),
+         updated_at = excluded.updated_at`
+    ).bind(
+      orderIdToStamp,
+      object.id ?? null,
+      eventId,
+      fields.tier ?? null,
+      fields.period ?? null,
+      fields.buyerEmail ?? null,
+      fields.currency ?? null,
+      typeof fields.amountPaid === "number" ? fields.amountPaid : null,
+      event.livemode ? 1 : 0,
+      fields.status ?? null,
+      fields.subscriptionId ?? null,
+      fields.periodEnd ?? null,
+      projectId,
+      nowMs
+    ));
+  };
+
+  let granted = false;
+
+  if (type === "checkout.session.completed" || type === "checkout.session.async_payment_succeeded") {
+    if (!stripeEventProjectOk(event, env)) return true; // acknowledged, no side effect
+    const amountTotal = typeof object.amount_total === "number" ? object.amount_total : null;
+    const currency = typeof object.currency === "string" ? object.currency : null;
+    const paid = object.payment_status === "paid" || object.payment_status === "no_payment_required";
+    const buyerEmail = object.customer_details?.email ?? object.customer_email ?? null;
+    const subscriptionId = typeof object.subscription === "string" && object.subscription ? object.subscription : null;
+    const status = paid ? "paid" : "pending";
+    stampOrder(orderId, {
+      tier: tierId, period: typeof metadata.period === "string" ? metadata.period : null,
+      buyerEmail, currency, amountPaid: amountTotal, status,
+      subscriptionId, periodEnd: null
+    });
+    if (paid && tierId && orderId) {
+      // Entitlement: one active plan row per order (client_ref = order id),
+      // granted idempotently with the same write batch.
+      writes.push(env.DB.prepare(
+        `INSERT INTO shipsite_plans (client_ref, tier, status, provider, provider_order_id, buyer_email, current_period_end, created_at)
+         VALUES (?, ?, 'active', 'stripe', ?, ?, ?, ?)
+         ON CONFLICT(client_ref) DO UPDATE SET tier = excluded.tier, status = 'active', updated_at = excluded.updated_at`
+      ).bind(orderId, tierId, object.id ?? null, buyerEmail, null, nowMs));
+      granted = true;
+    }
+  } else if (type === "customer.subscription.created" || type === "customer.subscription.updated") {
+    if (!stripeEventProjectOk(event, env)) return true;
+    const active = object.status === "active" || object.status === "trialing";
+    const periodEnd = entitlementPeriodEnd(object.current_period_end);
+    const buyerEmail = object.metadata?.buyer_email ?? null;
+    if (orderId) {
+      stampOrder(orderId, {
+        tier: tierId, buyerEmail,
+        status: active ? "paid" : object.status,
+        subscriptionId: object.id ?? null, periodEnd
+      });
+    }
+    if (tierId) {
+      const ref = orderId ?? `${projectId}:${object.id}`;
+      writes.push(env.DB.prepare(
+        `INSERT INTO shipsite_plans (client_ref, tier, status, provider, provider_order_id, current_period_end, created_at)
+         VALUES (?, ?, ?, 'stripe', ?, ?, ?)
+         ON CONFLICT(client_ref) DO UPDATE SET tier = excluded.tier, status = excluded.status, current_period_end = excluded.current_period_end, updated_at = excluded.updated_at`
+      ).bind(ref, tierId, active ? "active" : "canceled", object.id ?? null, periodEnd, nowMs));
+      granted = true;
+    }
+  } else if (type === "customer.subscription.deleted") {
+    if (!stripeEventProjectOk(event, env)) return true;
+    if (orderId) {
+      stampOrder(orderId, { status: "canceled", subscriptionId: object.id ?? null, tier: tierId });
+    }
+    if (tierId) {
+      const ref = orderId ?? `${projectId}:${object.id}`;
+      writes.push(env.DB.prepare(
+        `UPDATE shipsite_plans SET status = 'canceled', updated_at = ? WHERE client_ref = ?`
+      ).bind(nowMs, ref));
+    }
+    granted = true;
+  } else if (type === "invoice.paid" || type === "invoice.payment_succeeded") {
+    if (!stripeEventProjectOk(event, env)) return true;
+    const periodEnd = entitlementPeriodEnd(object.period_end ?? object.lines?.data?.[0]?.period?.end);
+    const ref = typeof object.subscription === "string" ? `${projectId}:${object.subscription}` : orderId;
+    if (ref) {
+      writes.push(env.DB.prepare(
+        `UPDATE shipsite_plans SET status = 'active', current_period_end = COALESCE(?, current_period_end), updated_at = ? WHERE client_ref = ?`
+      ).bind(periodEnd, nowMs, ref));
+    }
+    if (orderId) {
+      stampOrder(orderId, { status: "paid", tier: tierId, periodEnd });
+    }
+    granted = true;
+  } else if (type === "charge.refunded" || type === "refund.updated" || type === "refund.created") {
+    if (!stripeEventProjectOk(event, env)) return true;
+    const refunded = type !== "refund.created" || object.status === "succeeded";
+    if (refunded) {
+      if (orderId) {
+        stampOrder(orderId, { status: "refunded", tier: tierId });
+        writes.push(env.DB.prepare(
+          `UPDATE shipsite_plans SET status = 'refunded', updated_at = ? WHERE client_ref = ?`
+        ).bind(nowMs, orderId));
+      } else {
+        // No order reference: never grant or ungrant from a bare refund event.
+        writes.push(env.DB.prepare(`SELECT 1`));
+      }
+      granted = true;
+    }
+  } else {
+    // Unrelated notification: acknowledged without side effects.
+    return true;
+  }
+
+  writes.push(env.DB.prepare(
+    "INSERT OR IGNORE INTO shipsite_fulfilled_events (event_id, event_type, processed_at_ms) VALUES (?, ?, ?)"
+  ).bind(eventId, type, nowMs));
+
+  if (!granted && writes.length === 1) {
+    // No order to record (e.g. a lifecycle event with no local reference):
+    // still record the receipt so retries dedupe.
+    await env.DB.prepare(
+      "INSERT OR IGNORE INTO shipsite_fulfilled_events (event_id, event_type, processed_at_ms) VALUES (?, ?, ?)"
+    ).bind(eventId, type, nowMs).run();
+    return true;
+  }
+
+  await env.DB.batch(writes);
+  return true;
+}
+
+async function payWebhook(request, env) {
+  const secret = env.STRIPE_WEBHOOK_SECRET;
+  const body = await request.text();
+  const verified = await verifyStripeSignature(request, body, secret);
+  if (!verified) return json({ error: "bad_signature" }, 400);
+  let event;
+  try { event = JSON.parse(body); } catch { return json({ error: "bad_payload" }, 400); }
+  try {
+    const ok = await fulfillStripeEvent(event, env);
+    if (!ok) return json({ error: "fulfillment_unconfirmed" }, 503);
+  } catch {
+    return json({ error: "fulfillment_exception" }, 503);
+  }
+  // {received:true} only after the DB writes committed.
+  return json({ received: true }, 200);
 }
 
 async function payCheckout(request, env) {
@@ -279,7 +559,13 @@ export async function handleApi(request, env, ctx) {
   const method = request.method.toUpperCase();
   const route = method + " " + path;
   if (path === "/api/auth/config" && method === "GET") return authConfig();
+  if (path === "/api/auth/me" && method === "GET") return authMe(request, env);
+  if (path === "/api/auth/logout") return authLogout(request, env);
   if (path.startsWith("/api/auth/google/start")) return authStart(request);
+  // The callback runs only when the platform broker is unbound
+  // (handleShipsiteAuth returned null in worker.mjs); never fall back on a
+  // broker error — answer "sign-in unavailable", never a dead link.
+  if (path.startsWith("/api/auth/google/callback")) return authUnavailable(request);
   if (path === "/api/fetch") return method === "POST" ? fetchPage(request) : json({ error: "method_not_allowed" }, 405);
   if (path === "/api/crawl") return method === "POST" ? crawl(request, env) : json({ error: "method_not_allowed" }, 405);
   if (path === "/api/docs-crawl") return method === "POST" ? doDocsCrawl(request, env, ctx) : json({ error: "method_not_allowed" }, 405);
