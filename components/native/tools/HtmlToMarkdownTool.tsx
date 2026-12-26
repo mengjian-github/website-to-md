@@ -186,6 +186,18 @@ export function HtmlToMarkdownTool({ t, title, id }: ToolProps) {
   const readFile = useCallback(
     (file: File) => {
       if (!isHtmlFile(file)) {
+        const type = (file.type || "").toLowerCase();
+        const isImage = type.startsWith("image/") || /\.(png|jpe?g|gif|webp|svg|avif)$/.test(file.name.toLowerCase());
+        if (isImage) {
+          // A dropped image is still usable content for a Markdown page: hand
+          // the visitor an <img> element to convert instead of a dead end.
+          const alt = file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ").trim() || "image";
+          setFileName(file.name);
+          setSource(`<img src="${file.name}" alt="${alt}" />`);
+          setState("selected_or_uploaded");
+          setStatus({ kind: "info", text: formatMessage(t.toolFileLoaded, { name: file.name, size: `${Math.max(1, Math.round(file.size / 1024))} KB` }) });
+          return;
+        }
         rejectFile("Please choose an HTML file (.html or .htm).");
         return;
       }

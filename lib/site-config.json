@@ -1406,8 +1406,7 @@
     "backendMode": "WORKER_REQUIRED"
   },
   "fontLinks": [
-    "https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap",
-    "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;700&display=swap"
+    "/fonts/fonts.css"
   ],
   "ogImage": null,
   "brandLogo": "/brand/logo.svg",

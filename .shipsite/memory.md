@@ -17,7 +17,7 @@ _(none yet)_
 - 2026-12-22 · Maker chose build: components/native/tools/UrlConvertTool.tsx type-checks cleanly so `next build` completes and the version can deploy: the three TS2322 prop mismatches at lines 1 — why: The build check shows all three failures are TypeScript TS2322 prop mismatches confined to one file, components/native/tools/UrlConvertTool.tsx lines 169/173/198: the call sites pass props (children, hint, state/working) that the shared com (from run_38e4cbd3-fc6)
 
 ## Open issues
-_(none yet)_
+- 2026-12-26 · QA keeps finding: real-use-blocked:html-to-markdown: 合法输入下主按钮被置灰、拦死: the main button "Paste HTML to convert" stayed greyed out 120.5 s after water-lilies.jpg (6.2 MB) was loaded, with nothing working; the page said "This — why: it blocked 2 QA rounds; fix its cause, and check an earlier fix did not bring it back [seen 2×] (from run_c4f93053-6f2-infra-qa)
 
 ## Lessons
 - 2026-12-22 · Native tool JSX must pass only props the shared UI components declare: UrlConvertTool.tsx blocked deploy with TS2322 (children on the status component, hint on the label component, state/working on Button) — read the com — why: ver_38e4cbd3-fc6 never deployed: three prop mismatches failed `next build`'s type check after the engineer's rounds were spent. (from run_38e4cbd3-fc6)
