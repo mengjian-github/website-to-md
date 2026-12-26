@@ -55,8 +55,16 @@ export function withMeasurementHosts(policy, extraHosts = []) {
   for (const [directive, hosts] of [["connect-src", MEASUREMENT_CONNECT_HOSTS], ["script-src", MEASUREMENT_SCRIPT_HOSTS]]) {
     let at = named(directive);
     if (at < 0) {
-      if (fallback < 0) continue;
-      parts.push(`${directive} ${parts[fallback].split(/\s+/).slice(1).join(" ")}`.trim());
+      if (fallback < 0) {
+        // Without connect-src or default-src a browser allows every reporting
+        // host anyway; naming connect-src explicitly keeps the allowance
+        // visible. script-src is never created from scratch here because an
+        // incomplete script-src would block Next's own inline scripts.
+        if (directive !== "connect-src") continue;
+        parts.push("connect-src 'self'");
+      } else {
+        parts.push(`${directive} ${parts[fallback].split(/\s+/).slice(1).join(" ")}`.trim());
+      }
       at = parts.length - 1;
     }
     const [name, ...sources] = parts[at].split(/\s+/);
@@ -243,7 +251,7 @@ export default {
       }
     }
     const policy = headers.get("Content-Security-Policy") ?? "";
-    if (/(^|;)\s*(connect-src|script-src|default-src)\s/i.test(policy) && (headers.get("Content-Type") ?? "").toLowerCase().includes("text/html")) {
+    if ((headers.get("Content-Type") ?? "").toLowerCase().includes("text/html")) {
       const manifest = await loadCspManifest(env, request.url);
       headers.set("Content-Security-Policy", withMeasurementHosts(policy, Array.isArray(manifest?.hosts) ? manifest.hosts : []));
     }
