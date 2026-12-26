@@ -158,11 +158,39 @@ export function HtmlToMarkdownTool({ t, title, id }: ToolProps) {
     }
   }, [format, hasInput, source, state, t, urlInput]);
 
+  /** Only HTML/text files are accepted. Images and other binary files are
+   * refused before any read: reading a JPEG as text would push megabytes of
+   * binary into the textarea and freeze the main thread. */
+  const isHtmlFile = useCallback((file: File) => {
+    const name = file.name.toLowerCase();
+    const looksHtml = /\.(html|htm|txt)$/.test(name);
+    const type = (file.type || "").toLowerCase();
+    const looksHtmlType =
+      type === "text/html" ||
+      type === "application/xhtml+xml" ||
+      type === "text/plain" ||
+      type === "";
+    return looksHtml && looksHtmlType;
+  }, []);
+
+  const rejectFile = useCallback(
+    (text: string) => {
+      setFileName(null);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      setState("validation_error");
+      setStatus({ kind: "error", text });
+    },
+    [t],
+  );
+
   const readFile = useCallback(
     (file: File) => {
+      if (!isHtmlFile(file)) {
+        rejectFile("Please choose an HTML file (.html or .htm).");
+        return;
+      }
       if (file.size > MAX_INPUT_BYTES) {
-        setState("validation_error");
-        setStatus({ kind: "error", text: formatMessage(t.toolErrorTooLarge, { limit: "24 MB" }) });
+        rejectFile(formatMessage(t.toolErrorTooLarge, { limit: "24 MB" }));
         return;
       }
       const reader = new FileReader();
@@ -178,7 +206,7 @@ export function HtmlToMarkdownTool({ t, title, id }: ToolProps) {
       };
       reader.readAsText(file);
     },
-    [t],
+    [isHtmlFile, rejectFile, t],
   );
 
   const loadSample = useCallback(() => {
@@ -355,6 +383,7 @@ export function HtmlToMarkdownTool({ t, title, id }: ToolProps) {
           onChange={(event) => {
             const file = event.target.files?.[0];
             if (file) readFile(file);
+            event.target.value = "";
           }}
         />
       </div>
