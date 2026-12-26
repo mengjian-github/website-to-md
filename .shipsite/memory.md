@@ -8,7 +8,7 @@ One line per entry: `- date · what — why: reason (from where)`.
 An owner decision that relays your words reads `- date · intent — owner's words: "…" — examples, not rules: … — why: …`: your words kept verbatim, the intent in one sentence, and what you named only as an example.
 
 ## Owner decisions
-_(none yet)_
+- 2026-12-23 · 已同意替换卡片所指的线上版本，上线结果请在「进度」查看。 — owner's words: "已同意替换卡片所指的线上版本。这个选择只适用于该次部署，上线结果请看「进度」。" — examples, not rules: 卡片所指的线上版本; 进度 — why: 这是该次部署的一次性替换决定，由操作者在聊天中确认。 (from owner)
 
 ## Never do
 _(none yet)_

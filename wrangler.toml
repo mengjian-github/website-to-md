@@ -76,5 +76,6 @@ enabled = true
 binding = "CF_VERSION_METADATA"
 
 [env.production.vars]
+SHIPSITE_PROJECT_ID = "prj_76d20155-580"
 NEXT_PUBLIC_SITE_URL = "https://prj-76d20155-580-website-to-md.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "production"

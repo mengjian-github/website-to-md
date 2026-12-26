@@ -224,7 +224,8 @@ export function siteOrigin(): string {
   const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim();
   if (configured) {
     try {
-      return new URL(configured).origin;
+      const parsed = new URL(configured);
+      if (!parsed.hostname.endsWith(".workers.dev")) return parsed.origin;
     } catch {
       // Fall through to the contract domain when the build-time override is invalid.
     }
