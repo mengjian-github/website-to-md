@@ -5,8 +5,29 @@ import { htmlToMarkdown, htmlToText, SAMPLE_HTML } from "@/lib/html-to-markdown"
 import { MarkdownPreview } from "@/lib/markdown-preview";
 import { formatMessage, type UiStrings } from "@/lib/ui-strings";
 
-const MAX_INPUT_BYTES = 4 * 1024 * 1024;
+/** Browsers read far bigger saved pages than this comfortably; convert runs in
+ * sections above the per-call character limit, so nothing is refused. */
+const MAX_INPUT_BYTES = 24 * 1024 * 1024;
 const MAX_INPUT_CHARS = 2_000_000;
+
+/** Convert in sections: above MAX_INPUT_CHARS the source is split at tag
+ * boundaries and each section converted on its own, so a large saved page
+ * still converts instead of being refused. */
+function convertInSections(text: string, fn: (s: string) => string): string {
+  if (text.length <= MAX_INPUT_CHARS) return fn(text);
+  const parts: string[] = [];
+  let start = 0;
+  while (start < text.length) {
+    let end = Math.min(start + MAX_INPUT_CHARS, text.length);
+    if (end < text.length) {
+      const brk = text.lastIndexOf(">", end);
+      if (brk > start + MAX_INPUT_CHARS / 2) end = brk + 1;
+    }
+    parts.push(fn(text.slice(start, end)));
+    start = end;
+  }
+  return parts.join("\n\n");
+}
 
 type Format = "markdown" | "text";
 type ViewState =
@@ -61,7 +82,6 @@ export function HtmlToMarkdownTool({ t, title, id }: ToolProps) {
 
   const hasInput = source.trim().length > 0 || urlInput.trim().length > 0;
   const ready = hasInput && state !== "processing";
-  const tooLarge = source.length > MAX_INPUT_CHARS;
 
   /** Convert the pasted HTML in place, or crawl the entered URL first. */
   const convert = useCallback(() => {
@@ -118,12 +138,7 @@ export function HtmlToMarkdownTool({ t, title, id }: ToolProps) {
         })();
         return;
       }
-      if (tooLarge) {
-        setState("validation_error");
-        setStatus({ kind: "error", text: formatMessage(t.toolErrorTooLarge, { limit: "2M characters" }) });
-        return;
-      }
-      const out = format === "markdown" ? htmlToMarkdown(source) : htmlToText(source);
+      const out = convertInSections(source, format === "markdown" ? htmlToMarkdown : htmlToText);
       if (!out.trim()) {
         setState("runtime_error");
         setStatus({ kind: "error", text: t.toolPreviewEmpty });
@@ -141,13 +156,13 @@ export function HtmlToMarkdownTool({ t, title, id }: ToolProps) {
         text: error instanceof Error ? error.message : t.formError,
       });
     }
-  }, [format, hasInput, source, state, t, tooLarge, urlInput]);
+  }, [format, hasInput, source, state, t, urlInput]);
 
   const readFile = useCallback(
     (file: File) => {
       if (file.size > MAX_INPUT_BYTES) {
         setState("validation_error");
-        setStatus({ kind: "error", text: formatMessage(t.toolErrorTooLarge, { limit: "4 MB" }) });
+        setStatus({ kind: "error", text: formatMessage(t.toolErrorTooLarge, { limit: "24 MB" }) });
         return;
       }
       const reader = new FileReader();
