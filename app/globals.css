@@ -416,6 +416,35 @@ a:hover {
   color: var(--text-invert);
 }
 
+/* Page head: the H1 (and its lede) above the tool, sized from the shared type
+   scale and given room below the header — Tailwind preflight flattens h1 to
+   body size and leaves it no top margin (rendered-layout, 2026-12-24). */
+.page-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs-xs, 0.5rem);
+  align-items: center;
+  text-align: center;
+  max-inline-size: 60rem;
+  margin-inline: auto;
+  padding-block: var(--space-m-l, 1.5rem) var(--space-m-l, 1.5rem);
+}
+
+.page-head h1 {
+  font-family: var(--font-heading);
+  font-size: var(--step-3);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  margin-block: 0;
+}
+
+.page-head .lede {
+  margin-block: 0;
+  max-inline-size: 44rem;
+  color: var(--text-muted);
+}
+
 .hero-band__inner {
   max-width: 1120px;
   margin: 0 auto;
