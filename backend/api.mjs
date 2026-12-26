@@ -386,10 +386,10 @@ export async function fulfillStripeEvent(event, env) {
       // Entitlement: one active plan row per order (client_ref = order id),
       // granted idempotently with the same write batch.
       writes.push(env.DB.prepare(
-        `INSERT INTO shipsite_plans (client_ref, tier, status, provider, provider_order_id, buyer_email, current_period_end, created_at)
-         VALUES (?, ?, 'active', 'stripe', ?, ?, ?, ?)
+        `INSERT INTO shipsite_plans (client_ref, tier, status, provider, provider_order_id, current_period_end, updated_at)
+         VALUES (?, ?, 'active', 'stripe', ?, ?, ?)
          ON CONFLICT(client_ref) DO UPDATE SET tier = excluded.tier, status = 'active', updated_at = excluded.updated_at`
-      ).bind(orderId, tierId, object.id ?? null, buyerEmail, null, nowMs));
+      ).bind(orderId, tierId, object.id ?? null, null, nowMs));
       granted = true;
     }
   } else if (type === "customer.subscription.created" || type === "customer.subscription.updated") {
@@ -459,14 +459,14 @@ export async function fulfillStripeEvent(event, env) {
   }
 
   writes.push(env.DB.prepare(
-    "INSERT OR IGNORE INTO shipsite_fulfilled_events (event_id, event_type, processed_at_ms) VALUES (?, ?, ?)"
+    "INSERT OR IGNORE INTO shipsite_fulfilled_events (event_id, kind, processed_at) VALUES (?, ?, ?)"
   ).bind(eventId, type, nowMs));
 
   if (!granted && writes.length === 1) {
     // No order to record (e.g. a lifecycle event with no local reference):
     // still record the receipt so retries dedupe.
     await env.DB.prepare(
-      "INSERT OR IGNORE INTO shipsite_fulfilled_events (event_id, event_type, processed_at_ms) VALUES (?, ?, ?)"
+      "INSERT OR IGNORE INTO shipsite_fulfilled_events (event_id, kind, processed_at) VALUES (?, ?, ?)"
     ).bind(eventId, type, nowMs).run();
     return true;
   }
