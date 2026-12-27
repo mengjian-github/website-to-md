@@ -50,7 +50,13 @@ export function LlmsTxtTool({ strings, inputId }: { strings: UiStrings; inputId:
   }, [phase]);
 
   async function run() {
-    if (!ready || working) return;
+    if (working) return;
+    if (!ready) {
+      setPhase("error");
+      setError(strings.llmsInvalidUrl);
+      inputRef.current?.focus();
+      return;
+    }
     setPhase("working");
     setError(null);
     setEntries([]);
@@ -127,7 +133,7 @@ export function LlmsTxtTool({ strings, inputId }: { strings: UiStrings; inputId:
   }
 
   const pct = progress.total ? Math.round((progress.done / progress.total) * 100) : 0;
-  const actionLabel = working ? strings.llmsWorking : ready ? strings.llmsAction : strings.toolActionWaiting;
+  const actionLabel = working ? strings.llmsWorking : strings.llmsAction;
 
   return (
     <>
@@ -167,7 +173,6 @@ export function LlmsTxtTool({ strings, inputId }: { strings: UiStrings; inputId:
             className="primary-action"
             data-jtbd-action
             onClick={run}
-            aria-disabled={!ready}
             aria-busy={working}
             data-tool-start="llms-txt-generator"
             data-input={inputId}
