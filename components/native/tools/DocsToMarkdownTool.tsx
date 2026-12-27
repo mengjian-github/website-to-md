@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { htmlToMarkdown } from "@/lib/html-to-md";
+import { htmlToMarkdown } from "@/lib/html-to-markdown";
 import { MarkdownPreview } from "@/lib/markdown-preview";
 import { fetchPage, discoverPages, pageTitle, DOCS_PAGE_LIMIT } from "@/lib/fetch-page";
 import { formatMessage, type UiStrings } from "@/lib/ui-strings";
@@ -19,7 +19,19 @@ export function DocsToMarkdownTool({ strings, inputId }: { strings: UiStrings; i
   const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
-  const cancelled = useRef(false);
+
+
+  const edit = useRef(0);
+  useEffect(() => () => { ++edit.current; }, []);
+  function reset(value: string) {
+    ++edit.current;
+    setPhase("idle");
+    setProgress({done: 0, total: 0});
+    setError(null);
+    setCopied(false);
+    setPages([]); setFailed([]); setCapped(false);
+    setUrl(value);
+  }
 
   const ready = url.trim().length > 0;
   const working = phase === "working";
@@ -30,13 +42,16 @@ export function DocsToMarkdownTool({ strings, inputId }: { strings: UiStrings; i
 
   async function run() {
     if (!ready || working) return;
-    cancelled.current = false;
+
+    const seq = ++edit.current;
+    setProgress({done: 0, total: 0});
     setPhase("working");
     setError(null);
     setPages([]);
     setFailed([]);
     setCopied(false);
     const found = await discoverPages(url);
+    if (seq !== edit.current) return;
     if (!found.ok) {
       setPhase("error");
       setError(
@@ -60,10 +75,11 @@ export function DocsToMarkdownTool({ strings, inputId }: { strings: UiStrings; i
     const ok: { url: string; md: string; title: string }[] = [];
     const bad: string[] = [];
     for (const page of found.pages) {
-      if (cancelled.current) break;
+
       const res = await fetchPage(page);
+      if (seq !== edit.current) return;
       if (res.ok) {
-        const md = htmlToMarkdown(res.html, { baseUrl: page });
+        const md = htmlToMarkdown(res.html, res.finalUrl || page);
         if (md.trim()) ok.push({ url: page, md, title: pageTitle(res.html, page) });
         else bad.push(page);
       } else {
@@ -111,7 +127,15 @@ export function DocsToMarkdownTool({ strings, inputId }: { strings: UiStrings; i
 
   async function downloadZip() {
     if (!pages.length) return;
-    const { zipSync } = await import("fflate");
+    const active = edit.current;
+    const zip = await import("fflate").catch(() => null);
+    if (active !== edit.current) return;
+    if (!zip) {
+      setError("ZIP export could not load. Retry or download the combined Markdown file.");
+      return;
+    }
+    setError(null);
+    const { zipSync } = zip;
     const files: Record<string, Uint8Array> = {};
     const enc = new TextEncoder();
     pages.forEach((p, i) => {
@@ -122,7 +146,11 @@ export function DocsToMarkdownTool({ strings, inputId }: { strings: UiStrings; i
       } catch {
         name = `page-${i + 1}`;
       }
-      files[`${name || `page-${i + 1}`}.md`] = enc.encode(p.md);
+      const stem = name.replace(/[^a-zA-Z0-9_.-]+/g, "-") || "page";
+      const file = stem + ".md";
+      let safe = file;
+      for (let n = 2; safe.toLowerCase() === "combined.md" || Object.hasOwn(files, safe); ++n) safe = stem + "-" + n + ".md";
+      files[safe] = enc.encode(p.md);
     });
     files["combined.md"] = enc.encode(combined);
     const zipped = zipSync(files);
@@ -137,12 +165,7 @@ export function DocsToMarkdownTool({ strings, inputId }: { strings: UiStrings; i
   }
 
   function clearAll() {
-    cancelled.current = true;
-    setUrl("");
-    setPages([]);
-    setFailed([]);
-    setError(null);
-    setPhase("idle");
+    reset("");
     inputRef.current?.focus();
   }
 
@@ -170,10 +193,7 @@ export function DocsToMarkdownTool({ strings, inputId }: { strings: UiStrings; i
             autoComplete="off"
             placeholder={strings.docsPlaceholder}
             value={url}
-            onChange={(e) => {
-              setUrl(e.target.value);
-              if (phase === "error") setPhase("idle");
-            }}
+            onChange={(e) => reset(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === "Enter") run();
             }}
@@ -187,14 +207,15 @@ export function DocsToMarkdownTool({ strings, inputId }: { strings: UiStrings; i
             className="primary-action"
             data-jtbd-action
             onClick={run}
-            aria-disabled={!ready}
+            disabled={!ready || working}
+            aria-disabled={!ready || working}
             aria-busy={working}
             data-tool-start="docs-to-markdown"
             data-input={inputId}
           >
             {actionLabel}
           </button>
-          {phase === "done" && (
+          {(phase === "done" || working) && (
             <button type="button" className="quiet-action" onClick={clearAll}>
               {strings.toolClearAction}
             </button>
@@ -236,7 +257,7 @@ export function DocsToMarkdownTool({ strings, inputId }: { strings: UiStrings; i
               </p>
             )}
             <div className="result-body">
-              <MarkdownPreview markdown={combined.slice(0, 20000)} />
+              <MarkdownPreview markdown={pages.map(p => p.md).join("\n\n---\n\n").slice(0, 20000)} />
             </div>
             <div className="result-actions">
               <button type="button" className="primary-action" onClick={downloadCombined}>

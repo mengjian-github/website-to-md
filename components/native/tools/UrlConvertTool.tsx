@@ -1,15 +1,14 @@
 "use client";
 
-import { useCallback, useMemo, useState, type FormEvent } from "react";
-import { Field, Dropzone, PrimaryAction } from "@/components/Layout";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { Field, PrimaryAction } from "@/components/Layout";
 import { track } from "@/lib/shipsite-events";
 import { fetchPage } from "@/lib/fetch-page";
-import { htmlToMarkdown, htmlToText } from "@/lib/html-to-md";
+import { htmlToMarkdown, htmlToText } from "@/lib/html-to-markdown";
 import { TrackTask } from "@/components/TrackTask";
 
 type Mode = "markdown" | "text";
 
-type ConvertOptions = { frontMatter: boolean; stripNav: boolean };
 type ConvertResult = { output: string; bytes: number; chars: number; words: number };
 
 /** The QA harness' sample URL: a public sample domain. */
@@ -28,7 +27,6 @@ export function UrlConvertTool({ mode, t }: UrlConvertToolProps) {
   const [result, setResult] = useState<ConvertResult | null>(null);
   const [finalUrl, setFinalUrl] = useState("");
   const [error, setError] = useState("");
-  const [options, setOptions] = useState<ConvertOptions>({ frontMatter: true, stripNav: true });
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState<{ done: number; total: number; label: string } | null>(null);
   const capability = mode === "markdown" ? "url-to-markdown" : "url-to-text";
@@ -39,25 +37,23 @@ export function UrlConvertTool({ mode, t }: UrlConvertToolProps) {
   /** The line under the address box: the waiting state, the invalid address, or the address's own hint. */
   const inputHint =
     state === "error" && !valid
-      ? error || (t.crawlInvalid ?? "Enter a full address starting with https://")
+      ? error || (t.errorInvalidUrl ?? "Enter a full address starting with https://")
       : valid
-        ? t.crawlHint ?? ""
-        : t.crawlInputHint ?? "The full address, starting with https://";
+        ? ""
+        : "The full address, starting with https://";
 
-  const convert = useCallback(
-    async (pageUrl: string, page: { html: string; finalUrl: string }) => {
-      const convertOptions = {
-        ...options,
-        ...(page.finalUrl && { baseUrl: page.finalUrl }),
-      };
-      const output =
-        mode === "markdown" ? htmlToMarkdown(page.html, convertOptions) : htmlToText(page.html, convertOptions);
-      const chars = output.length;
-      const words = output.split(/\s+/).filter(Boolean).length;
-      return { output, bytes: new Blob([output]).size, chars, words };
-    },
-    [mode, options],
-  );
+  const edit = useRef(0);
+  useEffect(() => () => { ++edit.current; }, []);
+  const reset = useCallback((value: string) => {
+    ++edit.current;
+    setBusy(false);
+    setProgress(null);
+    setState("idle");
+    setError("");
+    setResult(null);
+    setFinalUrl("");
+    setUrl(value);
+  }, []);
 
   const handleSubmit = useCallback(
     async (event: FormEvent<HTMLFormElement>) => {
@@ -74,22 +70,25 @@ export function UrlConvertTool({ mode, t }: UrlConvertToolProps) {
         setError(t.errorInvalidUrl ?? "Enter a full address starting with https://");
         return;
       }
+      const seq = ++edit.current;
+      setResult(null);
       setBusy(true);
       setState("working");
       setError("");
-      setProgress({ done: 0, total: 1, label: t.crawlStep1 });
+      setProgress({ done: 0, total: 1, label: t.crawlWorking });
       track("task_start", { capability, operation: "convert" });
       try {
         const page = await fetchPage(target);
+        if (seq !== edit.current) return;
         if (!page.ok) {
           setError(
             page.kind === "invalid"
               ? t.errorInvalidUrl
               : page.kind === "private"
-                ? t.errorAuthRequired
+                ? t.crawlErrorPrivate
                 : page.kind === "network"
                   ? t.errorCrawlUnavailable
-                  : t.errorFetchFailed,
+                  : t.crawlErrorFailed,
           );
           setState("error");
           track("task_error", {
@@ -99,12 +98,15 @@ export function UrlConvertTool({ mode, t }: UrlConvertToolProps) {
           });
           return;
         }
-        const converted = await convert(target, page);
+        const output = mode === "markdown" ? htmlToMarkdown(page.html, page.finalUrl || target) : htmlToText(page.html);
+        if (!output.trim()) throw new Error("empty");
+        const converted = { output, chars: output.length, words: output.split(/\s+/).filter(Boolean).length, bytes: new Blob([output]).size };
         setResult(converted);
         setFinalUrl(page.finalUrl || target);
         setState("done");
         track("task_complete", { capability, operation: "convert", bytes: converted.bytes });
       } catch (cause) {
+        if (seq !== edit.current) return;
         const code =
           cause instanceof Error && cause.message === "auth_required"
             ? "auth_required"
@@ -115,30 +117,23 @@ export function UrlConvertTool({ mode, t }: UrlConvertToolProps) {
             : "failed";
         setError(
           code === "auth_required"
-            ? t.errorAuthRequired
+            ? t.crawlErrorPrivate
             : code === "crawl_limit"
             ? t.errorCrawlLimit
             : code === "crawl_unavailable"
             ? t.errorCrawlUnavailable
-            : t.errorFetchFailed,
+            : t.crawlErrorFailed,
         );
         setState("error");
         track("task_error", { capability, operation: "convert", reason: code });
       } finally {
-        setBusy(false);
-        setProgress(null);
+        if (seq === edit.current) { setBusy(false); setProgress(null); }
       }
     },
-    [busy, capability, convert, state, t, url],
+    [busy, capability, mode, state, t, url],
   );
 
-  const handleSample = useCallback(() => {
-    setUrl(SAMPLE_URL);
-    setState("idle");
-    setError("");
-    setResult(null);
-    setFinalUrl("");
-  }, []);
+  const handleSample = useCallback(() => reset(SAMPLE_URL), [reset]);
 
   const downloadName = useMemo(() => {
     if (!finalUrl) return mode === "markdown" ? "page.md" : "page.txt";
@@ -153,7 +148,7 @@ export function UrlConvertTool({ mode, t }: UrlConvertToolProps) {
 
   const download = useCallback(() => {
     if (!result) return;
-    const blob = new Blob([result.output], { type: "text/markdown;charset=utf-8" });
+    const blob = new Blob([result.output], { type: mode === "markdown" ? "text/markdown;charset=utf-8" : "text/plain;charset=utf-8" });
     const href = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = href;
@@ -162,7 +157,7 @@ export function UrlConvertTool({ mode, t }: UrlConvertToolProps) {
     a.click();
     a.remove();
     URL.revokeObjectURL(href);
-  }, [downloadName, result]);
+  }, [downloadName, mode, result]);
 
   const copy = useCallback(async () => {
     if (!result) return;
@@ -193,13 +188,7 @@ export function UrlConvertTool({ mode, t }: UrlConvertToolProps) {
             spellCheck={false}
             autoComplete="off"
             value={url}
-            onChange={(e) => {
-              setUrl(e.target.value);
-              if (state === "error") {
-                setState("idle");
-                setError("");
-              }
-            }}
+            onChange={(e) => reset(e.target.value)}
             id="url-input"
             aria-describedby="url-input-hint"
             placeholder={t.crawlPlaceholder ?? "https://example.com/docs/getting-started"}
@@ -214,7 +203,6 @@ export function UrlConvertTool({ mode, t }: UrlConvertToolProps) {
             type="submit"
             disabled={!valid || busy}
             aria-busy={busy}
-            hint={valid ? undefined : t.crawlInputHint ?? "The full address, starting with https://"}
           >
             {busy
               ? t.crawlWorking ?? "Reading the page…"
@@ -227,7 +215,7 @@ export function UrlConvertTool({ mode, t }: UrlConvertToolProps) {
           </button>
         </div>
 
-        <p className="ss-tool-hint">{t.toolUrlHint ?? "Public pages only — the address is sent to our server to read the page."}</p>
+        <p className="ss-tool-hint">Only public addresses are accepted. The server fetches the page and your browser converts it.</p>
 
         {state === "error" && error ? (
           <p className="ss-tool-error" role="alert" data-error="fetch">
@@ -257,7 +245,7 @@ export function UrlConvertTool({ mode, t }: UrlConvertToolProps) {
         {state === "done" && result ? (
           <div className="ss-result" data-result="markdown">
             <div className="ss-result-head">
-              <h2 className="ss-result-title">{t.toolResultTitle ?? "Markdown output"}</h2>
+              <h2 className="ss-result-title">{mode === "text" ? "Plain text" : "Markdown output"}</h2>
               <p className="ss-result-meta">
                 {t.toolResultMeta
                   ? t.toolResultMeta.replace("{chars}", String(result.chars)).replace("{words}", String(result.words))
