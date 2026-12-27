@@ -20,13 +20,15 @@
 // drawer. SiteEvents mounts here exactly as it does in the kit's Header and
 // Footer, so every page reports.
 //
-// This launch is free first: no sign-in control and no checkout control lives
-// in the chrome. The action at the right end is the free converter itself.
+// The site sells (publicSalesAllowed): the header's right end carries the
+// account area — Sign in with Google when signed out, the plan menu when in —
+// from the shared AccountArea, and the free converter beside it.
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactElement } from "react";
 import { SiteEvents } from "../SiteEvents";
+import { AccountArea } from "../AccountArea";
 import type { SiteConfig } from "@/lib/site-config";
 import { uiStringsFor } from "@/lib/ui-strings";
 
@@ -88,6 +90,7 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
         ) : null}
         <div className="ss-header-actions">
           <Link href="/" className="btn btn-primary">{t.convertNow}</Link>
+          <AccountArea layout="menu" />
           {all.length ? (
             <details className="ss-header-menu">
               <summary aria-label={t.openMenu}>
@@ -95,6 +98,7 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
               </summary>
               <nav className="ss-header-drawer" aria-label={t.openMenu}>
                 {all}
+                <AccountArea layout="list" />
               </nav>
             </details>
           ) : null}
