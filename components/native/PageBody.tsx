@@ -43,6 +43,26 @@ export function renderSections(c: PageContent, opts?: { toolId?: string; checked
         {s.items?.length ? <Points items={s.items.map(toPoint)} /> : null}
         {s.steps?.length ? <Points ordered items={s.steps.map(toPoint)} /> : null}
         {renderTable(s, opts?.checkedNote ?? ((d) => <>Checked <time dateTime={d}>{d}</time>.</>))}
+        {s.codeSample ? (
+          <div className="code-sample">
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "var(--space-3, 24px)" }}>
+              <figure style={{ margin: 0, minWidth: 0 }}>
+                <figcaption style={{ fontWeight: 600, marginBottom: 8 }}>{s.codeSample.inputLabel}</figcaption>
+                <pre className="ss-scroll" style={{ margin: 0, maxWidth: "100%", overflowX: "auto" }}><code>{s.codeSample.input}</code></pre>
+              </figure>
+              <figure style={{ margin: 0, minWidth: 0 }}>
+                <figcaption style={{ fontWeight: 600, marginBottom: 8 }}>{s.codeSample.outputLabel}</figcaption>
+                <pre className="ss-scroll" style={{ margin: 0, maxWidth: "100%", overflowX: "auto" }}><code>{s.codeSample.output}</code></pre>
+              </figure>
+            </div>
+            {s.codeSample.loadLabel ? (
+              <p style={{ marginTop: "var(--space-3, 24px)" }}>
+                <a className="btn btn--secondary" href={s.codeSample.loadHref ?? "/#tool"}>{s.codeSample.loadLabel}</a>
+              </p>
+            ) : null}
+            {s.codeSample.note ? <p className="field-hint">{s.codeSample.note}</p> : null}
+          </div>
+        ) : null}
       </Section>
     );
   }

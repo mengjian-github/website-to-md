@@ -59,6 +59,20 @@
       ]
     },
     {
+      "id": "paid-value",
+      "title": "What paid pages buy you — a worked example",
+      "body": "This example is reproducible, not a promise of results. The HTML on the left is a real documentation page; the Markdown on the right is exactly what this site's own converter produced from it, unedited. The free tool on the home page converts pages like this one at a time, on your device. A paid plan adds the cloud side: Pro's crawler walks a whole documentation domain — say 300 pages like this one — and hands back the same conversion for every page in one batch, as a ZIP or one combined Markdown file, keeps it current with recurring updates, and exposes the same conversion over a metered API. There are no customer claims or invented numbers here: run the sample yourself and check the output.",
+      "codeSample": {
+        "inputLabel": "Input: one documentation page (HTML)",
+        "input": "<!doctype html>\n<html>\n<head><title>Quickstart — Aurora Docs</title></head>\n<body>\n  <header>\n    <nav><a href=\"/docs/\">Docs home</a> <a href=\"/docs/api/\">API reference</a></nav>\n  </header>\n  <main>\n    <article>\n      <h1>Quickstart</h1>\n      <p>This guide gets the <strong>Aurora CLI</strong> running against your first project in about five minutes.</p>\n      <h2>1. Install the CLI</h2>\n      <pre><code>npm install -g @aurora/cli\naurora login</code></pre>\n      <h2>2. Create a project</h2>\n      <p>Run <code>aurora init</code> in an empty directory, then pick a region from the table below.</p>\n      <table>\n        <thead><tr><th>Region</th><th>Latency</th></tr></thead>\n        <tbody>\n          <tr><td>eu-west</td><td>~30 ms</td></tr>\n          <tr><td>us-east</td><td>~60 ms</td></tr>\n        </tbody>\n      </table>\n      <blockquote><p>Tip: keep one project per environment so quotas stay separate.</p></blockquote>\n      <h2>Next steps</h2>\n      <ul>\n        <li>Read the <a href=\"/docs/concepts/projects/\">projects concept</a></li>\n        <li>Set up <a href=\"/docs/guides/deploy/\">your first deploy</a></li>\n      </ul>\n    </article>\n  </main>\n  <footer><p>© Aurora Cloud. <a href=\"/privacy/\">Privacy</a></p></footer>\n</body>\n</html>",
+        "outputLabel": "Output: the converter's Markdown, exact",
+        "output": "[Docs home](/docs/) [API reference](/docs/api/)\n\n# Quickstart\n\nThis guide gets the **Aurora CLI** running against your first project in about five minutes.\n\n## 1. Install the CLI\n\n```\nnpm install -g @aurora/cli\naurora login\n```\n\n## 2. Create a project\n\nRun `aurora init` in an empty directory, then pick a region from the table below.\n\n| Region | Latency |\n| --- | --- |\n| eu-west | ~30 ms |\n| us-east | ~60 ms |\n\n> Tip: keep one project per environment so quotas stay separate.\n\n## Next steps\n\n- Read the [projects concept](/docs/concepts/projects/)\n- Set up [your first deploy](/docs/guides/deploy/)\n\n© Aurora Cloud. [Privacy](/privacy/)",
+        "loadHref": "/?sample=doc-page#tool",
+        "loadLabel": "Load this sample into the free converter",
+        "note": "One click loads the exact input above into the home page converter, so you can verify the output yourself — free, on your device, no account."
+      }
+    },
+    {
       "id": "comparison",
       "title": "How the plans differ",
       "body": "One table: the limits that actually change between plans.",
@@ -107,8 +121,7 @@
             ],
             "status": "working"
           }
-        ],
-        "lastCheckedAt": "2026-12-22"
+        ]
       }
     },
     {
@@ -128,7 +141,11 @@
     },
     {
       "question": "Can I cancel a subscription?",
-      "answer": "Yes, any time. Cancelling stops future charges and keeps your plan active until the end of the period you already paid for, with your crawl pages usable until then."
+      "answer": "Yes, any time. Cancelling stops future charges and keeps your plan active until the end of the period you already paid for, with your crawl pages usable until then. If you cancel during Pro's $5 first month, you pay only that $5 — nothing more when the month ends."
+    },
+    {
+      "question": "Do you offer refunds?",
+      "answer": "Refunds are reviewed case by case: write through the form on the contact page with your billing email and the date of the charge. When something you paid for was never delivered, you get a full refund. A charge made in error is refunded. There is no unconditional money-back guarantee, and this page doesn't pretend otherwise."
     },
     {
       "question": "A charge looks wrong. What now?",

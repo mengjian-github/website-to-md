@@ -63,6 +63,16 @@ export type PageSection = {
   video?: PageVideo;
   table?: PageTable;
   steps?: { title: string; body: string; image?: PageImage }[];
+  /** Reproducible input/output example: exact converter input and its exact output. */
+  codeSample?: {
+    inputLabel: string;
+    input: string;
+    outputLabel: string;
+    output: string;
+    loadHref?: string;
+    loadLabel?: string;
+    note?: string;
+  };
 };
 
 export type PageContent = {

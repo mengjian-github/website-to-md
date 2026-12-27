@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
-import { htmlToMarkdown, htmlToText, SAMPLE_HTML } from "@/lib/html-to-markdown";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { htmlToMarkdown, htmlToText, SAMPLE_HTML, DOC_PAGE_HTML } from "@/lib/html-to-markdown";
 import { MarkdownPreview } from "@/lib/markdown-preview";
 import { formatMessage, type UiStrings } from "@/lib/ui-strings";
 
@@ -78,6 +78,18 @@ export function HtmlToMarkdownTool({ t, title, id }: ToolProps) {
   const [copied, setCopied] = useState(false);
   const [dragOver, setDragOver] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  // Deep link from the pricing page's worked example: /?sample=doc-page#tool
+  // preloads that exact input so the visitor can verify the shown output
+  // themselves. Fires only on a real link-in, never on a plain page load.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (!new URLSearchParams(window.location.search).has("sample")) return;
+    setSource(DOC_PAGE_HTML);
+    setFileName("aurora-docs-page.html");
+    setState("selected_or_uploaded");
+    setStatus({ kind: "info", text: "Sample documentation page loaded. Press the convert button to see the result." });
+  }, []);
   const dropRef = useRef<HTMLDivElement | null>(null);
 
   const hasInput = source.trim().length > 0 || urlInput.trim().length > 0;
@@ -138,17 +150,31 @@ export function HtmlToMarkdownTool({ t, title, id }: ToolProps) {
         })();
         return;
       }
-      const out = convertInSections(source, format === "markdown" ? htmlToMarkdown : htmlToText);
-      if (!out.trim()) {
-        setState("runtime_error");
-        setStatus({ kind: "error", text: t.toolPreviewEmpty });
-        return;
-      }
-      setResult(out);
-      setSource(out);
-      setView("raw");
-      setState("success");
-      setStatus({ kind: "ok", text: formatMessage(t.toolStatusDone, { chars: out.length }) });
+      // The paste/file path converts synchronously. Defer the actual work one
+      // macrotask so the working frame reaches the DOM first: the measurement
+      // kit reads data-state attribute changes, and a conversion committed in
+      // the same React batch would jump idle -> success unobserved.
+      window.setTimeout(() => {
+        try {
+          const out = convertInSections(source, format === "markdown" ? htmlToMarkdown : htmlToText);
+          if (!out.trim()) {
+            setState("runtime_error");
+            setStatus({ kind: "error", text: t.toolPreviewEmpty });
+            return;
+          }
+          setResult(out);
+          setSource(out);
+          setView("raw");
+          setState("success");
+          setStatus({ kind: "ok", text: formatMessage(t.toolStatusDone, { chars: out.length }) });
+        } catch (error) {
+          setState("runtime_error");
+          setStatus({
+            kind: "error",
+            text: error instanceof Error ? error.message : t.formError,
+          });
+        }
+      }, 60);
     } catch (error) {
       setState("runtime_error");
       setStatus({
@@ -279,6 +305,13 @@ export function HtmlToMarkdownTool({ t, title, id }: ToolProps) {
             : state.endsWith("error")
               ? "error"
               : state
+      }
+      data-error={
+        state === "validation_error"
+          ? "invalid_input"
+          : state === "runtime_error"
+            ? "conversion_failed"
+            : undefined
       }
       data-tool-output
     >
@@ -431,6 +464,13 @@ export function HtmlToMarkdownTool({ t, title, id }: ToolProps) {
       <p className="status-line" role="status" aria-live="polite" data-kind={status?.kind}>
         {status?.text ?? ""}
       </p>
+
+      {result && state === "success" ? (
+        <p className="field-hint" data-tool-feedback>
+          Did the conversion come out right?{" "}
+          <a href="/contact/">Tell us what worked or what to fix</a> — real feedback from real conversions shapes the next release.
+        </p>
+      ) : null}
 
       {result && (
         <div className="output-wrap" data-state="success">

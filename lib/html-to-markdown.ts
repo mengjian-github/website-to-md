@@ -333,3 +333,39 @@ export const SAMPLE_HTML = `<!doctype html>
   <footer>© Meridian Paper Co.</footer>
 </body>
 </html>`;
+
+/** A realistic documentation page used by the pricing page's worked example (/?sample=doc-page#tool loads it). */
+export const DOC_PAGE_HTML = `<!doctype html>
+<html>
+<head><title>Quickstart — Aurora Docs</title></head>
+<body>
+  <header>
+    <nav><a href="/docs/">Docs home</a> <a href="/docs/api/">API reference</a></nav>
+  </header>
+  <main>
+    <article>
+      <h1>Quickstart</h1>
+      <p>This guide gets the <strong>Aurora CLI</strong> running against your first project in about five minutes.</p>
+      <h2>1. Install the CLI</h2>
+      <pre><code>npm install -g @aurora/cli
+aurora login</code></pre>
+      <h2>2. Create a project</h2>
+      <p>Run <code>aurora init</code> in an empty directory, then pick a region from the table below.</p>
+      <table>
+        <thead><tr><th>Region</th><th>Latency</th></tr></thead>
+        <tbody>
+          <tr><td>eu-west</td><td>~30 ms</td></tr>
+          <tr><td>us-east</td><td>~60 ms</td></tr>
+        </tbody>
+      </table>
+      <blockquote><p>Tip: keep one project per environment so quotas stay separate.</p></blockquote>
+      <h2>Next steps</h2>
+      <ul>
+        <li>Read the <a href="/docs/concepts/projects/">projects concept</a></li>
+        <li>Set up <a href="/docs/guides/deploy/">your first deploy</a></li>
+      </ul>
+    </article>
+  </main>
+  <footer><p>© Aurora Cloud. <a href="/privacy/">Privacy</a></p></footer>
+</body>
+</html>`;
