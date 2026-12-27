@@ -93,7 +93,9 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
               <summary aria-label={t.openMenu}>
                 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M3 6h14M3 10h14M3 14h14" /></svg>
               </summary>
-              <nav className="ss-header-drawer" aria-label={t.openMenu}>{all}</nav>
+              <nav className="ss-header-drawer" aria-label={t.openMenu}>
+                {all}
+              </nav>
             </details>
           ) : null}
         </div>

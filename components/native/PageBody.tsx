@@ -1,6 +1,7 @@
 import { contentFromRoute, type PageContent, type PageSection } from "@/lib/content";
 import { siteConfig, type SiteConfig } from "@/lib/site-config";
 import { Section, Points, Faq, Closing, inline } from "../Layout";
+import { PlansGrid, type PlanEntry } from "./PlansGrid";
 import { SiteHeader, SiteFooter } from "../site/SiteChrome";
 import { uiStringsFor } from "@/lib/ui-strings";
 import type { ReactNode } from "react";
