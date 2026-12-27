@@ -1,6 +1,17 @@
 @import "tailwindcss";
 @import "./frame-theme.css";
 
+/* Phone-narrow header: the kit's <26rem rules cap the account button at 6.25rem and let
+   the row shrink it, while the nowrap "Convert now" link keeps its width — the account
+   button is crushed and its label wraps letter by letter. The link duplicates the brand
+   link (both lead to the tool on "/"), so on the narrowest headers it folds away and the
+   account control gets the room the kit reserves for it. */
+@container ss-header (width < 26rem) {
+  .ss-header-actions:has(> [data-shipsite-account]) > a.btn {
+    display: none;
+  }
+}
+
 /* Website to MD — "Ink and Proof" design system.
    Dark navy bands (hero, footer), a white workbench for the tool, amber accent
    used only for the primary action and links. Geometry stays in app/frame.css. */
