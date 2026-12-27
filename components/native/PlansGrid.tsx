@@ -15,12 +15,17 @@ export type PlanEntry = {
   featured?: boolean;
 };
 
-/** Free-first launch: paid tiers stay on the page as a coming-soon note — no checkout control until sign-in and payments are on. */
+/** Each paid tier's own checkout link; the Worker's /api/pay/checkout charges the plan's page amount. */
 function checkoutAction(entry: PlanEntry): ReactNode {
   return (
-    <span className="plan-coming-soon" data-coming-soon="true">
-      {entry.cta} — coming soon
-    </span>
+    <a
+      className={`btn ${entry.featured ? "btn-primary" : "btn"}`}
+      href={`/api/pay/checkout?plan=${encodeURIComponent(entry.product ?? "")}`}
+      data-shipsite-checkout
+      data-product={entry.product}
+    >
+      {entry.cta}
+    </a>
   );
 }
 

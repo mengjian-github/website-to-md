@@ -78,6 +78,54 @@ export function HtmlToMarkdownTool({ t, title, id }: ToolProps) {
   const [copied, setCopied] = useState(false);
   const [dragOver, setDragOver] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [input, setInput] = useState<"local" | "url">("local");
+  const [size, setSize] = useState(0);
+  const reading = useRef(false);
+  const revision = useRef(0);
+  const pending = useRef<AbortController | null>(null);
+  const invalidate = useCallback(() => {
+    ++revision.current;
+    pending.current?.abort();
+    pending.current = null;
+    reading.current = false;
+    setStatus(null);
+    setCopied(false);
+    setResult("");
+    setView("raw");
+    setState("empty");
+  }, []);
+  useEffect(() => () => {
+    ++revision.current;
+    pending.current?.abort();
+  }, []);
+  const hasInput = !!(input === "url" ? urlInput : source).trim();
+  function chooseInput(next: "local" | "url") {
+    if (next === input) return;
+    invalidate();
+    setInput(next);
+    if ((next === "url" ? urlInput : source).trim()) setState("selected_or_uploaded");
+  }
+  function chooseFormat(next: Format) {
+    if (next === format) return;
+    setFormat(next);
+    // Reading a local file is independent of its output format.
+    if (input === "local" && state === "processing" && reading.current) return;
+    invalidate();
+    if (hasInput) setState("selected_or_uploaded");
+    if (input === "local" && result && source.trim()) {
+      try {
+        const out = convertInSections(source, next === "markdown" ? htmlToMarkdown : htmlToText);
+        if (out.trim()) {
+          setState("success");
+          setResult(out);
+        } else {
+          setStatus({ kind: "error", text: "No readable content in this format." });
+        }
+      } catch {
+        setStatus({ kind: "error", text: t.formError });
+      }
+    }
+  }
 
   // Deep link from the pricing page's worked example: /?sample=doc-page#tool
   // preloads that exact input so the visitor can verify the shown output
@@ -86,14 +134,13 @@ export function HtmlToMarkdownTool({ t, title, id }: ToolProps) {
     if (typeof window === "undefined") return;
     if (!new URLSearchParams(window.location.search).has("sample")) return;
     setSource(DOC_PAGE_HTML);
+    setSize(new Blob([DOC_PAGE_HTML]).size);
     setFileName("aurora-docs-page.html");
     setState("selected_or_uploaded");
     setStatus({ kind: "info", text: "Sample documentation page loaded. Press the convert button to see the result." });
   }, []);
-  const dropRef = useRef<HTMLDivElement | null>(null);
 
-  const hasInput = source.trim().length > 0 || urlInput.trim().length > 0;
-  const ready = hasInput && state !== "processing";
+  const ready = hasInput && state !== "processing" && state !== "validation_error";
 
   /** Convert the pasted HTML in place, or crawl the entered URL first. */
   const convert = useCallback(() => {
@@ -103,10 +150,14 @@ export function HtmlToMarkdownTool({ t, title, id }: ToolProps) {
       setStatus({ kind: "error", text: t.toolErrorEmpty });
       return;
     }
+    const edit = ++revision.current;
+    setResult("");
+    setCopied(false);
+    const started = performance.now();
     setState("processing");
     setStatus(null);
     try {
-      if (urlInput.trim() && !source.trim()) {
+      if (input === "url") {
         const url = urlInput.trim();
         let parsed: URL;
         try {
@@ -123,7 +174,10 @@ export function HtmlToMarkdownTool({ t, title, id }: ToolProps) {
         }
         void (async () => {
           try {
+            const guard = new AbortController();
+            pending.current = guard;
             const res = await fetch("/api/crawl", {
+              signal: guard.signal,
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({ url, format: format === "markdown" ? "markdown" : "text" }),
@@ -131,6 +185,7 @@ export function HtmlToMarkdownTool({ t, title, id }: ToolProps) {
             const data = (await res.json().catch(() => null)) as
               | { pages?: Array<{ title?: string; markdown?: string; text?: string; excerpt?: string }>; error?: { code?: string } }
               | null;
+            if (edit !== revision.current) return;
             const page = data?.pages?.[0];
             const out = (format === "markdown" ? page?.markdown : page?.text) ?? "";
             if (!res.ok || !out.trim()) {
@@ -139,11 +194,11 @@ export function HtmlToMarkdownTool({ t, title, id }: ToolProps) {
               return;
             }
             setResult(out);
-            setSource(out);
             setView("raw");
             setState("success");
-            setStatus({ kind: "ok", text: formatMessage(t.toolStatusDone, { chars: out.length }) });
+            setStatus({ kind: "ok", text: formatMessage(t.toolStatusDone, { chars: out.length, ms: Math.round(performance.now() - started) }) });
           } catch {
+            if (edit !== revision.current) return;
             setState("runtime_error");
             setStatus({ kind: "error", text: t.errorNetwork });
           }
@@ -155,23 +210,23 @@ export function HtmlToMarkdownTool({ t, title, id }: ToolProps) {
       // kit reads data-state attribute changes, and a conversion committed in
       // the same React batch would jump idle -> success unobserved.
       window.setTimeout(() => {
+        if (edit !== revision.current) return;
         try {
           const out = convertInSections(source, format === "markdown" ? htmlToMarkdown : htmlToText);
           if (!out.trim()) {
             setState("runtime_error");
-            setStatus({ kind: "error", text: t.toolPreviewEmpty });
+            setStatus({ kind: "error", text: "No readable content. Try HTML containing the main article." });
             return;
           }
           setResult(out);
-          setSource(out);
           setView("raw");
           setState("success");
-          setStatus({ kind: "ok", text: formatMessage(t.toolStatusDone, { chars: out.length }) });
+          setStatus({ kind: "ok", text: formatMessage(t.toolStatusDone, { chars: out.length, ms: Math.round(performance.now() - started) }) });
         } catch (error) {
           setState("runtime_error");
           setStatus({
             kind: "error",
-            text: error instanceof Error ? error.message : t.formError,
+            text: "Conversion failed. Check your HTML and try again.",
           });
         }
       }, 60);
@@ -179,14 +234,12 @@ export function HtmlToMarkdownTool({ t, title, id }: ToolProps) {
       setState("runtime_error");
       setStatus({
         kind: "error",
-        text: error instanceof Error ? error.message : t.formError,
+        text: "Conversion failed. Check your HTML and try again.",
       });
     }
-  }, [format, hasInput, source, state, t, urlInput]);
+  }, [format, hasInput, input, source, state, t, urlInput]);
 
-  /** Only HTML/text files are accepted. Images and other binary files are
-   * refused before any read: reading a JPEG as text would push megabytes of
-   * binary into the textarea and freeze the main thread. */
+  /** Never read binary images as text. Only use their file names. */
   const isHtmlFile = useCallback((file: File) => {
     const name = file.name.toLowerCase();
     const looksHtml = /\.(html|htm|txt)$/.test(name);
@@ -206,11 +259,17 @@ export function HtmlToMarkdownTool({ t, title, id }: ToolProps) {
       setState("validation_error");
       setStatus({ kind: "error", text });
     },
-    [t],
+    [],
   );
 
   const readFile = useCallback(
     (file: File) => {
+      invalidate();
+      const edit = revision.current;
+      setInput("local");
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      setFileName(null);
+      setSource("");
       if (!isHtmlFile(file)) {
         const type = (file.type || "").toLowerCase();
         const isImage = type.startsWith("image/") || /\.(png|jpe?g|gif|webp|svg|avif)$/.test(file.name.toLowerCase());
@@ -219,9 +278,13 @@ export function HtmlToMarkdownTool({ t, title, id }: ToolProps) {
           // the visitor an <img> element to convert instead of a dead end.
           const alt = file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ").trim() || "image";
           setFileName(file.name);
-          setSource(`<img src="${file.name}" alt="${alt}" />`);
+          setSize(file.size);
+          const image = document.implementation.createHTMLDocument().createElement("img");
+          image.setAttribute("src", encodeURIComponent(file.name));
+          image.setAttribute("alt", alt);
+          setSource(image.outerHTML);
           setState("selected_or_uploaded");
-          setStatus({ kind: "info", text: formatMessage(t.toolFileLoaded, { name: file.name, size: `${Math.max(1, Math.round(file.size / 1024))} KB` }) });
+          setStatus({ kind: "info", text: "This converts the local image reference only. Keep the image beside the downloaded file." });
           return;
         }
         rejectFile("Please choose an HTML file (.html or .htm).");
@@ -231,31 +294,47 @@ export function HtmlToMarkdownTool({ t, title, id }: ToolProps) {
         rejectFile(formatMessage(t.toolErrorTooLarge, { limit: "24 MB" }));
         return;
       }
+      setState("processing");
+      reading.current = true;
       const reader = new FileReader();
       reader.onload = () => {
+        if (revision.current !== edit) return;
+        reading.current = false;
+        if (!String(reader.result ?? "").trim()) {
+          setState("validation_error");
+          setStatus({ kind: "error", text: "This file is empty. Choose a file with readable HTML." });
+          return;
+        }
+        setResult("");
         setFileName(file.name);
+        setSize(file.size);
         setSource(String(reader.result ?? ""));
         setState("selected_or_uploaded");
         setStatus(null);
       };
       reader.onerror = () => {
-        setStatus({ kind: "error", text: t.formError });
+        if (revision.current !== edit) return;
+        reading.current = false;
+        setStatus({ kind: "error", text: "Could not open this file. Try a different file or paste its HTML." });
         setState("validation_error");
       };
       reader.readAsText(file);
     },
-    [isHtmlFile, rejectFile, t],
+    [invalidate, isHtmlFile, rejectFile, t],
   );
 
   const loadSample = useCallback(() => {
+    invalidate();
+    setInput("local");
     setFileName(null);
-    setUrlInput("");
+    setResult("");
     setSource(SAMPLE_HTML);
     setState("selected_or_uploaded");
     setStatus(null);
-  }, []);
+  }, [invalidate]);
 
   const clear = useCallback(() => {
+    invalidate();
     setSource("");
     setFileName(null);
     setUrlInput("");
@@ -263,22 +342,24 @@ export function HtmlToMarkdownTool({ t, title, id }: ToolProps) {
     setStatus(null);
     setState("empty");
     if (fileInputRef.current) fileInputRef.current.value = "";
-  }, []);
+  }, [invalidate]);
 
   const copyResult = useCallback(async () => {
     if (!result) return;
     try {
+      const current = revision.current;
       await navigator.clipboard.writeText(result);
+      if (current !== revision.current) return;
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1600);
     } catch {
-      setStatus({ kind: "error", text: t.formError });
+      setStatus({ kind: "error", text: "Copy is unavailable. Select the output below or download it." });
     }
   }, [result, t]);
 
   const downloadResult = useCallback(() => {
     if (!result) return;
-    const blob = new Blob([result], { type: "text/plain;charset=utf-8" });
+    const blob = new Blob([result], { type: format === "markdown" ? "text/markdown;charset=utf-8" : "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -316,16 +397,16 @@ export function HtmlToMarkdownTool({ t, title, id }: ToolProps) {
       data-tool-output
     >
       <div className="workbench__bar">
-        <p className="workbench__title">{title ?? t.toolPanelTitle}</p>
+        <div className="source-picker" role="group" aria-label={title ?? t.toolPanelTitle}>
+          <button type="button" aria-pressed={input === "local"} onClick={() => chooseInput("local")}>HTML or file</button>
+          <button type="button" aria-pressed={input === "url"} onClick={() => chooseInput("url")}>Public URL</button>
+        </div>
         <div className="chip-row" role="group" aria-label={t.toolFormatLabel}>
           <button
             type="button"
             className="chip"
             aria-pressed={format === "markdown"}
-            onClick={() => {
-              setFormat("markdown");
-              if (result && source.trim()) setResult(htmlToMarkdown(source));
-            }}
+            onClick={() => chooseFormat("markdown")}
           >
             {t.toolFormatMarkdown}
           </button>
@@ -333,112 +414,78 @@ export function HtmlToMarkdownTool({ t, title, id }: ToolProps) {
             type="button"
             className="chip"
             aria-pressed={format === "text"}
-            onClick={() => {
-              setFormat("text");
-              if (result && source.trim()) setResult(htmlToText(source));
-            }}
+            onClick={() => chooseFormat("text")}
           >
             {t.toolFormatText}
           </button>
         </div>
       </div>
 
-      <label className="field-label" htmlFor="html-source-input">
-        {t.toolSourceLabel}
-      </label>
-      <textarea
-        id="html-source-input"
-        className="field"
-        value={source}
-        placeholder={t.toolSourcePlaceholder}
-        onChange={(event) => {
-          setSource(event.target.value);
-          setFileName(null);
-          if (event.target.value.trim()) {
-            setState("selected_or_uploaded");
-            setStatus(null);
-          } else {
-            setState("empty");
-          }
-        }}
-        aria-invalid={state === "validation_error"}
-      />
-      <p className="field-hint">{t.toolSourceHint}</p>
-
-      <label className="field-label" htmlFor="html-source-url">
-        {t.toolUrlLabel}
-      </label>
-      <input
-        id="html-source-url"
-        className="field"
-        type="url"
-        inputMode="url"
-        value={urlInput}
-        placeholder={t.toolUrlPlaceholder}
-        onChange={(event) => {
-          setUrlInput(event.target.value);
-          if (event.target.value.trim()) {
-            setState("selected_or_uploaded");
-            setStatus(null);
-          } else if (!source.trim()) {
-            setState("empty");
-          }
-        }}
-        aria-invalid={state === "validation_error"}
-      />
-      <p className="field-hint">{t.toolUrlHint}</p>
-
-      <div
-        ref={dropRef}
-        className={`dropzone${dragOver ? " dropzone--over" : ""}${fileName ? " dropzone--loaded" : ""}`}
-        onDragOver={(event) => {
-          event.preventDefault();
-          setDragOver(true);
-        }}
-        onDragLeave={() => setDragOver(false)}
-        onDrop={(event) => {
-          event.preventDefault();
-          setDragOver(false);
-          const file = event.dataTransfer.files?.[0];
-          if (file) readFile(file);
-        }}
-      >
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-          <path d="M12 16V4m0 0 4 4m-4-4L8 8" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" strokeLinecap="round" />
-        </svg>
-        <p style={{ margin: 0, fontWeight: 500 }}>
-          {fileName
-            ? formatMessage(t.toolFileLoaded, {
-                name: fileName,
-                size: `${Math.max(1, Math.round(source.length / 1024))} KB`,
-              })
-            : t.toolFileHint}
-        </p>
-        <button type="button" className="btn btn--secondary btn--small" onClick={() => fileInputRef.current?.click()}>
-          {t.toolFileAction}
-        </button>
-        <input
-          ref={fileInputRef}
-          type="file"
-          data-tool-input="html-source"
-          accept=".html,.htm,text/html"
-          hidden
-          aria-label={t.toolFileAction}
-          onChange={(event) => {
-            const file = event.target.files?.[0];
-            if (file) readFile(file);
-            event.target.value = "";
+      {input === "local" ? (
+        <div className={dragOver ? "local-panel is-dragging" : "local-panel"}
+          onDragOver={e => {
+            if (e.dataTransfer.types.includes("Files")) { e.preventDefault(); setDragOver(true); }
           }}
-        />
-      </div>
+          onDragLeave={() => setDragOver(false)}
+          onDrop={e => {
+            setDragOver(false);
+            const file = e.dataTransfer.files?.[0];
+            if (!file) return;
+            e.preventDefault();
+            readFile(file);
+          }}>
+          <div className="input-head">
+            <label className="field-label" htmlFor="html-source-input"><span>Paste </span>HTML</label>
+            <button type="button" className="local-file" onClick={() => fileInputRef.current?.click()}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <path d="M12 16V4m0 0 4 4m-4-4L8 8M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              Choose file
+            </button>
+            <input ref={fileInputRef} type="file" data-tool-input="html-source" accept=".html,.htm,.txt,text/html,text/plain,image/*"
+              hidden aria-label="Choose an HTML, text or image file" onChange={e => {
+                const file = e.target.files?.[0];
+                if (file) readFile(file);
+                e.currentTarget.value = "";
+              }} />
+          </div>
+          <textarea id="html-source-input" className="field" spellCheck={false} value={source}
+            placeholder="Paste HTML here or drop a saved .html file"
+            aria-describedby="local-hint" aria-invalid={state === "validation_error"}
+            onChange={e => {
+              invalidate();
+              setSource(e.target.value);
+              setFileName(null);
+              if (e.target.value.trim()) setState("selected_or_uploaded");
+            }} />
+          <p className="field-hint" id="local-hint">{fileName && formatMessage(t.toolFileLoaded, {
+            name: fileName,
+            size: size < 1024 ? String(size) + " B" : (size / 1024).toFixed(1) + " KB",
+          })} {t.toolSourceHint}</p>
+        </div>
+      ) : (
+        <div className="url-panel">
+          <label className="field-label" htmlFor="html-source-url">Public page address</label>
+          <input id="html-source-url" type="url" inputMode="url" className="field" value={urlInput}
+            autoComplete="off" placeholder={t.toolUrlPlaceholder} aria-describedby="address-hint"
+            onChange={e => {
+              invalidate();
+              setUrlInput(e.target.value);
+              if (e.target.value.trim()) setState("selected_or_uploaded");
+            }}
+            onKeyDown={e => { if (e.key === "Enter" && ready) convert(); }}
+            aria-invalid={state === "validation_error"} />
+          <p className="field-hint" id="address-hint">Only the public URL is sent to the server when you convert.</p>
+        </div>
+      )}
 
-      <div style={{ display: "flex", gap: 12, marginTop: 18, flexWrap: "wrap", alignItems: "center" }}>
+
+      <div className="convert-row">
         <button
           type="button"
           className="btn btn--primary"
           data-jtbd-action
-          style={{ flex: "1 1 220px", minHeight: 52 }}
+          disabled={!ready}
           aria-disabled={!ready}
           aria-busy={state === "processing"}
           onClick={() => {
@@ -449,12 +496,12 @@ export function HtmlToMarkdownTool({ t, title, id }: ToolProps) {
             convert();
           }}
         >
-          {state === "processing" ? t.toolConvertWorking : ready ? t.toolConvertReady : t.toolConvertWaiting}
+          {state === "processing" ? t.toolConvertWorking : format === "markdown" ? t.toolConvertReady : "Convert to plain text"}
         </button>
         <button type="button" className="btn btn--secondary" onClick={loadSample}>
           {t.toolSampleAction}
         </button>
-        {(hasInput || result) && (
+        {(source || urlInput || result || status || state === "processing") && (
           <button type="button" className="btn btn--secondary" onClick={clear}>
             {t.toolClearAction}
           </button>
@@ -477,7 +524,7 @@ export function HtmlToMarkdownTool({ t, title, id }: ToolProps) {
           <div className="output-head">
             <strong>{outputLabel}</strong>
             <div className="output-actions">
-              <div className="chip-row" role="group" aria-label={t.toolOutputPreview}>
+              <div className="chip-row" hidden={format === "text"} role="group" aria-label={t.toolOutputPreview}>
                 <button type="button" className="chip" aria-pressed={view === "preview"} onClick={() => setView("preview")}>
                   {t.toolOutputPreview}
                 </button>
@@ -496,7 +543,7 @@ export function HtmlToMarkdownTool({ t, title, id }: ToolProps) {
           <span className="meta" style={{ padding: "0 14px", display: "inline-block", fontSize: 13, color: "var(--text-soft)" }}>
             {formatMessage(t.toolOutputEmptyMeta, { chars: result.length })}
           </span>
-          {view === "raw" ? (
+          {view === "raw" || format === "text" ? (
             <pre className="md-raw" data-tool-output>
               {result}
             </pre>

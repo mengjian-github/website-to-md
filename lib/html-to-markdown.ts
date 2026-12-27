@@ -68,7 +68,7 @@ function nodeToMarkdown(node: Node, opts: { listDepth: number; ordered: boolean;
       const codeEl = el.querySelector("code") ?? el;
       const raw = codeEl.textContent ?? "";
       const fence = raw.includes("```") ? "~~~" : "```";
-      return `\n\n${fence}\n${raw.replace(/\n$/, "")}\n${fence}\n\n`;
+      return `\n\n${fence}${fenceLang(el)}\n${raw.replace(/\n$/, "")}\n${fence}\n\n`;
     }
     case "a": {
       const href = el.getAttribute("href") ?? "";
@@ -166,13 +166,31 @@ function tidy(markdown: string): string {
     .trim();
 }
 
+function readLocalHTML(source: string): Document {
+  const doc=new DOMParser().parseFromString(source.replace(/^\uFEFF/,""),"text/html")
+  doc.querySelectorAll('nav,[role="navigation"],[role="contentinfo"],footer').forEach(section=>{
+    if(section.tagName==="FOOTER"&&section.closest('article,section')&&!section.matches('[role="contentinfo"],[role="navigation"]'))return
+    section.remove()
+  })
+  return doc
+}
+function fenceLang(pre: Element): string {
+  for (const el of [pre.querySelector("code"),pre]){
+    const match=el?.className?.match(/(?:^|\s)(?:language|lang)-([a-z0-9][a-z0-9_.+#-]{0,39})(?=\s|$)/i)
+    if(match)return match[1]
+  }
+  return ""
+}
+
 /** HTML string → Markdown. `fragment` accepts a full document or a fragment. */
 export function htmlToMarkdown(html: string, baseUrl?: string): string {
-  const doc = new DOMParser().parseFromString(html, "text/html");
+  const doc = readLocalHTML(html);
   // Resolve relative links and images against a base when the caller knows it.
+  baseUrl ||= doc.querySelector("base[href]")?.getAttribute("href") ?? undefined;
   if (baseUrl) {
     try {
       const base = new URL(baseUrl);
+      if (!/^https?:$/.test(base.protocol) || base.username || base.password) throw new Error("Unsupported base URL");
       doc.querySelectorAll("a[href]").forEach((a) => {
         const href = a.getAttribute("href");
         if (href && !href.startsWith("#") && !/^[a-z]+:/i.test(href)) {
@@ -195,7 +213,7 @@ export function htmlToMarkdown(html: string, baseUrl?: string): string {
 /** HTML string → readable plain text: block elements separated by blank
  * lines, markup and scripts gone, runs of spaces collapsed. */
 export function htmlToText(html: string): string {
-  const doc = new DOMParser().parseFromString(html, "text/html");
+  const doc = readLocalHTML(html);
   doc.querySelectorAll("script,style,noscript,template,svg,iframe,head").forEach((el) => el.remove());
   const root = doc.body ?? doc.documentElement;
   if (!root) return "";
@@ -203,22 +221,25 @@ export function htmlToText(html: string): string {
   const walk = (node: Node) => {
     if (node.nodeType === Node.TEXT_NODE) {
       const text = (node.textContent ?? "").replace(/\s+/g, " ");
-      if (text.trim()) lines.push(text);
+      lines.push(text);
       return;
     }
     if (node.nodeType !== Node.ELEMENT_NODE) return;
     const el = node as Element;
-    if (SKIPPED_TAGS.has(el.tagName.toLowerCase())) return;
-    if (BLOCK_TAGS.has(el.tagName.toLowerCase())) {
-      const before = lines.length;
-      el.childNodes.forEach(walk);
-      if (lines.length > before) lines.push("");
-    } else {
-      el.childNodes.forEach(walk);
+    const tag = el.tagName.toLowerCase();
+    if (SKIPPED_TAGS.has(tag)) return;
+    if (tag === "br") {
+      lines.push("\n");
+      return;
     }
+    const block = BLOCK_TAGS.has(tag) || tag === "li" || tag === "tr";
+    if (block) lines.push("\n");
+    el.childNodes.forEach(walk);
+    if (block) lines.push("\n");
+    if (tag === "td" || tag === "th") lines.push(" ");
   };
   root.childNodes.forEach(walk);
-  return tidy(lines.join("\n"));
+  return tidy(lines.join("").replace(/[ \t]+/g, " ").replace(/\n +/g, "\n"));
 }
 
 /** Tiny Markdown → HTML renderer for the tool's own preview. The Markdown is

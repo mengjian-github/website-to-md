@@ -1003,9 +1003,9 @@
       "Generate an llms.txt for a public site by discovering its doc pages from a directory or sitemap under the same fetch limits, listing each page's title, URL and a one-line summary from its headings."
     ],
     "requiresAuth": true,
-    "requiresBilling": false
+    "requiresBilling": true
   },
-  "publicSalesAllowed": false,
+  "publicSalesAllowed": true,
   "runtimePrivacy": {
     "analytics": "aggregate",
     "requiresConsent": false
@@ -1474,13 +1474,6 @@
   "footerNote": "Website to MD is an independent site run by its owner. Free conversions run on your own device; cloud crawls send only the page address you give them. Estimates and limits are stated as estimates.",
   "contactEmail": "hello@websitetomd.com",
   "attribution": false,
-  "freeFirstLaunch": {
-    "reason": "no_domain",
-    "deferred": [
-      "own_domain",
-      "google_sign_in"
-    ]
-  },
   "analyticsTags": {
     "ga4": "G-Y3LSTLSRZM",
     "clarity": "zx2355b14g",
