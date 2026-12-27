@@ -139,6 +139,167 @@
       ]
     },
     {
+      "id": "example-before-and-after",
+      "title": "Before and after of a real example",
+      "body": "A concrete conversion shows what changes and what stays. Below is the actual HTML returned when you visit https://example.com/ next to the plain text our converter produces from it. Nothing in the sentence is rewritten, summarized or paraphrased: the heading becomes the first line, a blank line separates it from the paragraph, and the navigation-free body reads from top to bottom as continuous prose. When you want to convert a url to plain text, this is the exact shape of result you should expect back.",
+      "codeSample": {
+        "inputLabel": "Input: real HTML fetched from https://example.com/",
+        "input": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>Example Domain</title>\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <style>body{font:16px/1.6 system-ui,sans-serif;max-width:40em;margin:auto;padding:3em 1em}h1{font-size:1.6em}</style>\n</head>\n<body>\n  <div>\n    <h1>Example Domain</h1>\n    <p>This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes.</p>\n  </div>\n</body>\n</html>",
+        "outputLabel": "Output: plain text after browser cleaning",
+        "output": "Example Domain\n\nThis domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes.",
+        "loadHref": "#tool",
+        "loadLabel": "Try https://example.com/ in the converter above",
+        "note": "Checked output: the plain text on the right is the exact string produced when this HTML passes through the converter's local text pipeline, with the head style and title removed, block boundaries turned into line breaks and surrounding whitespace trimmed. Limitations: the converter reads the static HTML returned by the server, not a JavaScript-rendered DOM, and it drops markup rather than preserving links or emphasis. Troubleshooting: if your own page returns an empty or partial result, view its page source to confirm the text exists in the raw HTML, then compare against the Markdown output which shows which blocks survived."
+      },
+      "items": [
+        {
+          "title": "What disappears between the two panels",
+          "body": "The document type, head metadata, character set declaration, viewport tag, favicon data URI and the inline CSS block are all removed before a single word reaches your clipboard. Those parts describe how a browser should render the document, not what a reader came to read. Stripping them first prevents style rules and metadata strings from leaking into quotations, notes or translation jobs."
+        },
+        {
+          "title": "What is deliberately preserved",
+          "body": "The level-one heading and the full paragraph survive word for word, including punctuation, capital letters and the sentence boundary between them. Notice that the blank line between heading and paragraph comes from block spacing, not from an extra character hidden in the source. Because words are never reordered, you can paste the output into a diff tool and compare it directly against the body text on the live page."
+        },
+        {
+          "title": "Why the source is verified rather than imagined",
+          "body": "Sample screens elsewhere often show shortened or invented output that no real page would produce. Here the input panel holds the bytes our server actually receives from https://example.com/, and the output panel holds the exact cleaned text. That makes the example reproducible: paste the address into the tool above, run it, and check that your clipboard matches the panel character for character."
+        }
+      ]
+    },
+    {
+      "id": "three-checks-nothing-missed",
+      "title": "Three checks that nothing was missed",
+      "body": "Fast extraction is only useful if you can trust that the important sentences arrived intact. When you extract text from url sources for research, citations or a knowledge base, spend thirty seconds on three simple checks before you rely on the output. Each check compares one property of the live page against the cleaned text, so you can spot silent omissions that a quick skim would miss.",
+      "items": [
+        {
+          "title": "1. Compare the opening and closing sentences",
+          "body": "Read the first sentence under the article headline on the live page, then find it near the top of your extracted text. Repeat with the final paragraph before the comments, related-post cards or newsletter form begin. If the opening is present but the ending cuts off mid-thought, the page may paginate its body or stop the main text inside a footer container that cleaning intentionally removed."
+        },
+        {
+          "title": "2. Check numbers, lists and named entities",
+          "body": "Pick three specific facts from the article: a price or measurement with units, a person's full name and one item from a numbered or bulleted list. Search for each one in the copied text. Plain-text conversion turns list items into separate lines and table cells into spaced runs, so a number should still match exactly even though bullet symbols and table borders are gone."
+        },
+        {
+          "title": "3. Confirm length and paragraph rhythm",
+          "body": "Scan the blank-line pattern. A body of prose should arrive as distinct paragraphs separated by single blank lines rather than one wall of text or dozens of one-word fragments. If the output is far shorter than the visible article, or mostly isolated labels, you may be looking at a script-rendered body or a paywalled preview whose full paragraphs never reached the server response."
+        }
+      ]
+    },
+    {
+      "id": "when-body-text-cannot-be-retrieved",
+      "title": "When body text cannot be retrieved",
+      "body": "No server-side extractor can promise text from every address on the internet. Our workflow is straightforward: you paste a public URL, the server fetches it with hop-by-hop checks on redirects, content types, size and policy rules, then your browser cleans the returned HTML into body text for one-click copy. If any stage refuses or returns no body, an honest message is safer than guessed text. Here are the main situations where a url to text request cannot deliver the article body.",
+      "items": [
+        {
+          "title": "Private, local or unsafe addresses",
+          "body": "Addresses on localhost, private IP ranges, loopback hosts or internal-only domains are rejected before a connection is made. Redirect hops are checked the same way, so a public-looking short link cannot bounce the fetcher into an internal network. This protection keeps the fetch service from being used to probe private infrastructure, and it means intranet pages must be converted locally from saved HTML instead."
+        },
+        {
+          "title": "Non-HTML responses and size limits",
+          "body": "The fetcher expects a text/html or application/xhtml+xml response. A direct link to a PDF, image, ZIP archive, JSON feed or binary download returns a different content type and is declined rather than dumped as garbled characters. Individual pages are also fetched under a response size budget and a time limit, so an unusually large or unresponsive origin may fail cleanly instead of hanging."
+        },
+        {
+          "title": "Robots rules, noindex headers and bot walls",
+          "body": "When a site's robots.txt disallows the address for a general crawler, or its response carries restrictive indexing signals handled by the fetch policy, the tool reports that the page declined automated retrieval. Login walls, hard paywalls, Cloudflare or challenge interstitials and rate-limit responses likewise return status codes that are not usable article HTML. The converter will not bypass access controls to force a body out."
+        },
+        {
+          "title": "Client-rendered pages with an empty shell",
+          "body": "Some single-page apps ship a nearly empty HTML body and mount every paragraph in JavaScript after load. Because fetching retrieves the initial server HTML rather than running a headless browser session, an empty app shell can clean down to a title and very little else. Saving the rendered page from your own browser or pasting its HTML into the Markdown converter's HTML mode is the reliable workaround."
+        }
+      ]
+    },
+    {
+      "id": "common-failures-and-fixes",
+      "title": "Common failures and fixes",
+      "body": "Most disappointing extractions fall into a handful of recognizable patterns, and each has a practical fix. Use the table and notes below to match what you see in the result box to its cause before you assume the page has no readable text.",
+      "table": {
+        "caption": "What you see in the result and how to fix it",
+        "columns": [
+          "Symptom",
+          "Likely cause",
+          "What to do next"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Only a headline or one short line appears",
+              "Body loads in JavaScript after initial HTML response",
+              "Open the page in your browser, save or copy the rendered HTML, and convert that HTML directly"
+            ]
+          },
+          {
+            "cells": [
+              "Cookie banner or newsletter pitch remains",
+              "Consent block sits inside the main article container",
+              "Delete that one paragraph after copying, or switch to Markdown to see where it sits"
+            ]
+          },
+          {
+            "cells": [
+              "Fetch fails with a redirect or policy error",
+              "Too many hops, redirect to private host, robots or content-type refusal",
+              "Use the final canonical https:// address directly and confirm it opens without a login"
+            ]
+          },
+          {
+            "cells": [
+              "Paragraphs run together or lose list markers",
+              "Plain text keeps line breaks but drops bullets and numbering",
+              "Convert with the Markdown tool when you need headings, lists, tables or link URLs"
+            ]
+          }
+        ]
+      },
+      "items": [
+        {
+          "title": "Retry with the canonical URL, not a tracking link",
+          "body": "Marketing links with UTM parameters, affiliate wrappers or multi-step redirect chains add hops and sometimes land on consent interstitials. Copy the clean canonical address from the browser's address bar once the article is open, paste that into the field above and run it again. Fewer redirects mean fewer places where a server can refuse or time out."
+        },
+        {
+          "title": "Switch format when structure is part of the content",
+          "body": "If a page's meaning lives in nested lists, comparison tables or inline code samples, stripping to plain text flattens exactly the relationships you care about. In that case keep the cleaned HTML path but output Markdown, which preserves headings, bullet markers, link destinations and fenced code while still dropping navigation menus and scripts."
+        }
+      ]
+    },
+    {
+      "id": "plain-text-or-markdown",
+      "title": "Plain text or Markdown: how to choose",
+      "body": "The choice is less about which format is better and more about what happens to the text next. Choosing website to plain text output makes sense when you want raw words with zero syntax characters around them; Markdown earns its extra symbols when structure, links or code carry meaning your reader or tool needs. Use a webpage to text pass whenever structure would get in the way of reading.",
+      "items": [
+        {
+          "title": "Choose plain text for reading, search and clean ingestion",
+          "body": "Plain text is ideal for pasting a quote into an email or document without bringing along bold runs and hyperlinks, running full-text search, counting words, feeding a translation memory or archiving a reference copy that must open identically in any editor for decades. There is no delimiter to escape and no markup to strip later."
+        },
+        {
+          "title": "Choose Markdown for documentation and structured archives",
+          "body": "Markdown keeps heading hierarchy, ordered and unordered lists, table pipes, inline code, code fences and link targets. If you are building a personal wiki, migrating help-center articles, or assembling source files for a static site generator, converting to Markdown saves an hour of manual reformatting compared with rebuilding structure from flat paragraphs."
+        },
+        {
+          "title": "When in doubt, convert once and inspect",
+          "body": "Run the address through plain text first to judge how clean the prose extraction is on that site. If the sentences arrive cleanly but you find yourself missing links or list hierarchy, run the same address through the [url to Markdown](/url-to-markdown/) converter and compare. Both paths use the same fetched source, so the difference you see is formatting, not a different crawl."
+        }
+      ]
+    },
+    {
+      "id": "using-text-in-notes-quotes-and-ai",
+      "title": "Using the text in notes, quotes and AI workflows",
+      "body": "Once you get text from url pages into a clean block on your clipboard, the next step is giving it context so it stays useful and attributable. A clean extract on its own does not carry its author, publication date or address unless those happened to sit inside the body container, so add provenance at the moment you save.",
+      "items": [
+        {
+          "title": "Notes and personal knowledge bases",
+          "body": "Paste the extracted text into your note app and add a small header line with the page title, author, site name, URL and the date you read it. If you highlight or trim later, keep an untouched reference copy below your notes. That separation lets you quote confidently weeks later without confusing your own summary with the original author's sentences."
+        },
+        {
+          "title": "Quoting and citation hygiene",
+          "body": "Before publishing a quotation, read the copied sentence side by side with the live article. Check punctuation around em dashes and quotation marks, and verify that removing link markup did not merge two words or drop a linked name. Never cite a page you could only read through someone else's excerpt: confirm the passage on the original URL itself."
+        },
+        {
+          "title": "AI prompts and retrieval chunks",
+          "body": "For language-model prompts, wrap the cleaned article in clear delimiters and place the source URL and your question outside the delimited block. Removing menus and footers first reduces token noise and lowers the chance of the model quoting navigation labels back to you. When you need a whole documentation set or an index for AI agents instead of a single article, pair clean page text with the [llms.txt generator](/llms-txt-generator/)."
+        }
+      ]
+    },
+    {
       "id": "get-clean-text-now",
       "title": "Get clean text now",
       "body": "Paste an address above and take the words — or switch to the [Website to Markdown](/) converter when you need the structure kept."

@@ -190,7 +190,7 @@
     {
       "id": "what-people-use-it-for",
       "title": "What people convert pages for",
-      "body": "Most visitors arrive with one of these jobs: feeding a page to a model, keeping a source, moving documentation, or preparing a site for models. Each one leaves with a file it can use.",
+      "body": "Most visitors arrive with one of these jobs: feeding a page to a model, keeping a source, moving documentation, or preparing a site for models. Each one leaves with a file it can use. When you only need the readable words of an article without headings, links or lists, open our [url to text](/url-to-text/) converter instead. Site owners preparing content for AI assistants can also pair clean page text with our [llms.txt generator](/llms-txt-generator/) to publish a clear index of their best pages.",
       "items": [
         {
           "title": "Context for a coding assistant",

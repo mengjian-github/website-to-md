@@ -24,7 +24,7 @@
     {
       "id": "what-happens-on-fetch",
       "title": "What happens when a URL is fetched",
-      "body": "Every address goes through the same guarded path before any HTML reaches your browser. The checks run in order, and a page that fails one stops there.",
+      "body": "Every address goes through the same guarded path before any HTML reaches your browser. The checks run in order, and a page that fails one stops there. Prefer a clean text extraction when you do not need formatting? Try our [url to text](/url-to-text/) tool for a stripped-back reading copy. If you are organizing pages so AI crawlers can discover them, our [llms.txt generator](/llms-txt-generator/) builds that index directly from your site.",
       "steps": [
         {
           "title": "The address is checked",
