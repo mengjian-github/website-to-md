@@ -213,6 +213,28 @@ export function AccountAreaView({ account, layout = "menu", labels, planName, pr
   }, [open]);
   const leave = useCallback(() => { setOpen(false); void signOut(); }, []);
 
+  /** The page to come back to: unknown at render time (SSR), so set once on the client. */
+  const [returnTo, setReturnTo] = useState("/");
+  useEffect(() => { setReturnTo(`${window.location.pathname}${window.location.search}`); }, []);
+
+  if (account.status === "loading") return null;
+
+  if (account.status === "signed-out") {
+    const signedOut =
+      account.configUnavailable ? (
+        <button type="button" data-shipsite-retry-config onClick={() => { void refreshAccount(); }} style={{ ...look.signIn, ...look.disabled }}>{words.retrySignIn}</button>
+      ) : account.signInReady ? (
+        <a href={`/api/auth/google/start?returnTo=${encodeURIComponent(returnTo)}`} data-shipsite-google-login onClick={loginStarted} style={look.signIn}>{words.signIn}</a>
+      ) : (
+        <span data-shipsite-sign-in-unavailable style={{ ...look.signIn, ...look.disabled }} aria-disabled="true">{words.comingSoon}</span>
+      );
+    return (
+      <div ref={root} className={className} data-shipsite-account="signed-out" style={layout === "list" ? look.list : look.area}>
+        {signedOut}
+      </div>
+    );
+  }
+
   if (account.status !== "signed-in") return null;
 
   const { user, plan, subscription } = account;

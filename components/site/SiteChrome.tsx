@@ -20,13 +20,15 @@
 // drawer. SiteEvents mounts here exactly as it does in the kit's Header and
 // Footer, so every page reports.
 //
-// This launch is free first: no sign-in control and no checkout control lives
-// in the chrome. The action at the right end is the free converter itself.
+// The site sells (publicSalesAllowed): the header's right end carries the
+// account area — Sign in with Google when signed out, the plan menu when in —
+// from the shared AccountArea, and the free converter beside it.
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactElement } from "react";
+import { useRef, useEffect, type ReactElement } from "react";
 import { SiteEvents } from "../SiteEvents";
+import { AccountArea } from "../AccountArea";
 import type { SiteConfig } from "@/lib/site-config";
 import { uiStringsFor } from "@/lib/ui-strings";
 
@@ -47,6 +49,23 @@ const HEADER_LINKS_MAX = 4;
  * end. aria-current comes from usePathname() here, so no page passes a path.
  */
 export function SiteHeader({ config, currentPath }: { config: SiteConfig; currentPath?: string }): ReactElement {
+  const mast = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const header = mast.current;
+    if (!header) return;
+    const doc = header.ownerDocument;
+    const away = (event: Event) => {
+      for (const node of header.querySelectorAll<HTMLDetailsElement>("details[open]")) {
+        if (!event.composedPath().includes(node)) node.open = false;
+      }
+    };
+    doc.addEventListener("pointerdown", away, true);
+    doc.addEventListener("focusin", away, true);
+    return () => {
+      doc.removeEventListener("pointerdown", away, true);
+      doc.removeEventListener("focusin", away, true);
+    };
+  }, []);
   const pathname = usePathname() ?? "/";
   const current = normalize(currentPath ?? pathname);
   const t = uiStringsFor(config.language);
@@ -64,7 +83,14 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
   const row = navLinks.slice(0, HEADER_LINKS_MAX);
 
   return (
-    <header className="ss-header ss-lines" data-chrome="site" data-shipsite-header="">
+    <header ref={mast} onKeyDown={(event) => {
+      if (event.key !== "Escape" || event.defaultPrevented || !(event.target instanceof Element)) return;
+      const menu = event.target.closest("details[open]");
+      if (!(menu instanceof HTMLDetailsElement) || event.target.closest("dialog[open]")) return;
+      event.preventDefault();
+      menu.open = false;
+      menu.querySelector("summary")?.focus({preventScroll: true});
+    }} className="ss-header ss-lines" data-chrome="site" data-shipsite-header="">
       <SiteEvents />
       <div className="ss-header-row">
         <Link href="/" className="ss-brand" aria-label={t.brandHome}>
@@ -87,7 +113,10 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
           </nav>
         ) : null}
         <div className="ss-header-actions">
-          <Link href="/" className="btn btn-primary">{t.convertNow}</Link>
+          <Link href="/" className="btn btn-primary" style={{ whiteSpace: "nowrap" }}>{t.convertNow}</Link>
+          <div className={all.length ? "md-profile md-profile-fold" : "md-profile"}>
+            <AccountArea layout="menu" />
+          </div>
           {all.length ? (
             <details className="ss-header-menu">
               <summary aria-label={t.openMenu}>
@@ -95,6 +124,7 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
               </summary>
               <nav className="ss-header-drawer" aria-label={t.openMenu}>
                 {all}
+                <AccountArea layout="list" />
               </nav>
             </details>
           ) : null}

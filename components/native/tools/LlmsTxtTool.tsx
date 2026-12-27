@@ -42,6 +42,18 @@ export function LlmsTxtTool({ strings, inputId }: { strings: UiStrings; inputId:
   const inputRef = useRef<HTMLInputElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
 
+  const edit = useRef(0);
+  useEffect(() => () => { ++edit.current; }, []);
+  function reset(value: string) {
+    ++edit.current;
+    setPhase("idle");
+    setProgress({done: 0, total: 0});
+    setError(null);
+    setCopied(false);
+    setEntries([]);
+    setUrl(value);
+  }
+
   const ready = url.trim().length > 0;
   const working = phase === "working";
 
@@ -57,11 +69,13 @@ export function LlmsTxtTool({ strings, inputId }: { strings: UiStrings; inputId:
       inputRef.current?.focus();
       return;
     }
+    const seq = ++edit.current;
     setPhase("working");
     setError(null);
     setEntries([]);
     setCopied(false);
     const found = await discoverPages(url);
+    if (seq !== edit.current) return;
     if (!found.ok) {
       setPhase("error");
       setError(
@@ -82,13 +96,15 @@ export function LlmsTxtTool({ strings, inputId }: { strings: UiStrings; inputId:
     }
     setProgress({ done: 0, total: found.pages.length });
     const list: Entry[] = [];
+    let visited = 0;
     for (const page of found.pages) {
       const res = await fetchPage(page);
+      if (seq !== edit.current) return;
       if (res.ok) {
         const d = describe(res.html, page);
         if (d.title || d.desc) list.push({ url: page, ...d });
       }
-      setProgress({ done: list.length, total: found.pages.length });
+      setProgress({ done: ++visited, total: found.pages.length });
     }
     if (!list.length) {
       setPhase("error");
@@ -125,10 +141,7 @@ export function LlmsTxtTool({ strings, inputId }: { strings: UiStrings; inputId:
   }
 
   function clearAll() {
-    setUrl("");
-    setEntries([]);
-    setError(null);
-    setPhase("idle");
+    reset("");
     inputRef.current?.focus();
   }
 
@@ -156,10 +169,7 @@ export function LlmsTxtTool({ strings, inputId }: { strings: UiStrings; inputId:
             autoComplete="off"
             placeholder={strings.llmsPlaceholder}
             value={url}
-            onChange={(e) => {
-              setUrl(e.target.value);
-              if (phase === "error") setPhase("idle");
-            }}
+            onChange={(e) => reset(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === "Enter") run();
             }}
@@ -173,13 +183,14 @@ export function LlmsTxtTool({ strings, inputId }: { strings: UiStrings; inputId:
             className="primary-action"
             data-jtbd-action
             onClick={run}
+            disabled={working}
             aria-busy={working}
             data-tool-start="llms-txt-generator"
             data-input={inputId}
           >
             {actionLabel}
           </button>
-          {phase === "done" && (
+          {(phase === "done" || working) && (
             <button type="button" className="quiet-action" onClick={clearAll}>
               {strings.toolClearAction}
             </button>

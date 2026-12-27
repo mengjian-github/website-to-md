@@ -83,15 +83,25 @@ export function PageShell({ content, config, tool, toolId, closeHref, closeLabel
   const ui = uiStringsFor("en");
   const closeText = closeLabel && closeLabel in ui ? (ui as unknown as Record<string, string>)[closeLabel] : closeLabel;
   const cfg = config ?? siteConfig;
+  const leads: Record<string, string> = {
+    backToToolHome: "Paste HTML or enter a public URL.",
+    backToToolHtml: "Paste or open an HTML file.",
+    backToToolUrl: "Turn a public page into Markdown and download the file.",
+    backToToolText: "Extract readable text from a public page.",
+    backToToolDocs: "Enter a public docs directory or sitemap to create Markdown files.",
+    backToToolLlms: "Build an index of public documentation pages for llms.txt."
+  };
+  const lead = toolId && closeLabel ? leads[closeLabel] : undefined;
   return (
     <div id="page">
       <SiteHeader config={cfg} />
       <main id="main">
-        <div className={headClass ?? "page-head"}>
+        <div className={headClass ?? "page-head"} data-converter={lead ? "" : undefined}>
           <h1>{c.h1}</h1>
-          <p className="lede">{inline(c.heroText)}</p>
+          {lead || c.heroText ? <p className="lede">{lead ?? inline(c.heroText)}</p> : null}
         </div>
         {tool}
+        {lead && c.heroText ? <p className="conversion-note">{inline(c.heroText)}</p> : null}
         {renderSections(c, { toolId })}
       </main>
       {c.faq && c.faq.length > 0 ? (
