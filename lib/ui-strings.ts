@@ -119,6 +119,7 @@ const primary = {
   llmsInputLabel: "Site or sitemap address",
   llmsPlaceholder: "https://example.com or https://example.com/sitemap.xml",
   llmsAction: "Generate llms.txt",
+  llmsSampleAction: "Try the example",
   llmsWorking: "Reading the site…",
   llmsProgress: "Read {done} of {total} pages",
   llmsResultLabel: "llms.txt",

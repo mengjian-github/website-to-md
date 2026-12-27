@@ -7,6 +7,8 @@ import { TrackTask } from "@/components/TrackTask";
 type Phase = "idle" | "working" | "done" | "error";
 type Entry = { url: string; title: string; desc: string };
 
+const LLMS_EXAMPLE_URL = "https://markdoc.dev/docs/overview";
+
 function firstString(html: string, re: RegExp): string {
   const m = re.exec(html);
   return m ? m[1].replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim() : "";
@@ -145,6 +147,11 @@ export function LlmsTxtTool({ strings, inputId }: { strings: UiStrings; inputId:
     inputRef.current?.focus();
   }
 
+  function loadSample() {
+    reset(LLMS_EXAMPLE_URL);
+    inputRef.current?.focus();
+  }
+
   const pct = progress.total ? Math.round((progress.done / progress.total) * 100) : 0;
   const actionLabel = working ? strings.llmsWorking : strings.llmsAction;
 
@@ -190,6 +197,11 @@ export function LlmsTxtTool({ strings, inputId }: { strings: UiStrings; inputId:
           >
             {actionLabel}
           </button>
+          {phase === "idle" && (
+            <button type="button" className="quiet-action" onClick={loadSample}>
+              {strings.llmsSampleAction}
+            </button>
+          )}
           {(phase === "done" || working) && (
             <button type="button" className="quiet-action" onClick={clearAll}>
               {strings.toolClearAction}
