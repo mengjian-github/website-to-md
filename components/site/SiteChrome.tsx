@@ -89,7 +89,7 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
           </nav>
         ) : null}
         <div className="ss-header-actions">
-          <Link href="/" className="btn btn-primary">{t.convertNow}</Link>
+          <Link href="/" className="btn btn-primary" style={{ whiteSpace: "nowrap" }}>{t.convertNow}</Link>
           <AccountArea layout="menu" />
           {all.length ? (
             <details className="ss-header-menu">
