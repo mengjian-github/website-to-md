@@ -31,11 +31,20 @@ function toPoint(i: { title: string; body: string }) {
   return { title: i.title, text: i.body };
 }
 
-export function renderSections(c: PageContent, opts?: { toolId?: string; checkedNote?: (d: string) => ReactNode }): ReactNode[] {
+export function renderSections(c: PageContent, opts?: { toolId?: string; checkedNote?: (d: string) => ReactNode; plans?: ReactNode }): ReactNode[] {
   const out: ReactNode[] = [];
   for (const s of c.sections ?? []) {
     if (opts?.toolId && s.id === opts.toolId) {
       if (s.body) out.push(<p key={s.id} className="tool-follow">{inline(s.body)}</p>);
+      continue;
+    }
+    if (s.id === "plans" && opts?.plans) {
+      out.push(
+        <Section key={s.id} id={s.id} title={s.title}>
+          {s.body ? <p>{inline(s.body)}</p> : null}
+          {opts.plans}
+        </Section>
+      );
       continue;
     }
     out.push(
@@ -70,7 +79,7 @@ export function renderSections(c: PageContent, opts?: { toolId?: string; checked
   return out;
 }
 
-export function PageShell({ content, config, tool, toolId, closeHref, closeLabel, headClass }: {
+export function PageShell({ content, config, tool, toolId, closeHref, closeLabel, headClass, plans }: {
   content?: PageContent;
   config?: SiteConfig;
   tool?: ReactNode;
@@ -78,6 +87,7 @@ export function PageShell({ content, config, tool, toolId, closeHref, closeLabel
   closeHref?: string;
   closeLabel?: string;
   headClass?: string;
+  plans?: ReactNode;
 }) {
   const c: PageContent = content ?? contentFromRoute();
   const ui = uiStringsFor("en");
@@ -102,7 +112,7 @@ export function PageShell({ content, config, tool, toolId, closeHref, closeLabel
         </div>
         {tool}
         {lead && c.heroText ? <p className="conversion-note">{inline(c.heroText)}</p> : null}
-        {renderSections(c, { toolId })}
+        {renderSections(c, { toolId, plans })}
       </main>
       {c.faq && c.faq.length > 0 ? (
         <Faq items={c.faq.map((f) => ({ question: f.question, answer: f.answer }))} />

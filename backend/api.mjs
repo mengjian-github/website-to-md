@@ -372,19 +372,37 @@ export async function fulfillStripeEvent(event, env) {
   if (type === "checkout.session.completed" || type === "checkout.session.async_payment_succeeded") {
     if (!stripeEventProjectOk(event, env)) return true; // acknowledged, no side effect
     const amountTotal = typeof object.amount_total === "number" ? object.amount_total : null;
-    const currency = typeof object.currency === "string" ? object.currency : null;
-    const paid = object.payment_status === "paid" || object.payment_status === "no_payment_required";
+    const currency = typeof object.currency === "string" ? object.currency.toLowerCase() : null;
     const buyerEmail = object.customer_details?.email ?? object.customer_email ?? null;
     const subscriptionId = typeof object.subscription === "string" && object.subscription ? object.subscription : null;
-    const status = paid ? "paid" : "pending";
+    // Cash paid events only: no_payment_required never counts as a paid write.
+    const paid = object.payment_status === "paid";
+    // A grant needs a local order this project created, matching this exact
+    // session's tier, currency, amount and buyer — never inferred from the
+    // event's own metadata alone.
+    let order = null;
+    if (orderId) {
+      order = await env.DB.prepare(
+        "SELECT order_id, project_id, tier, currency, amount_paid, buyer_email, status FROM shipsite_orders WHERE order_id = ? AND provider = 'stripe'"
+      ).bind(orderId).first();
+    }
+    const orderVerified = Boolean(
+      order && order.project_id === projectId &&
+      tierId && order.tier === tierId &&
+      currency && String(order.currency ?? "").toLowerCase() === currency &&
+      typeof amountTotal === "number" && order.amount_paid === amountTotal &&
+      (!buyerEmail || !order.buyer_email || String(order.buyer_email).toLowerCase() === String(buyerEmail).toLowerCase())
+    );
     stampOrder(orderId, {
       tier: tierId, period: typeof metadata.period === "string" ? metadata.period : null,
-      buyerEmail, currency, amountPaid: amountTotal, status,
+      buyerEmail, currency, amountPaid: amountTotal,
+      status: paid ? (orderVerified ? "paid" : "pending") : "pending",
       subscriptionId, periodEnd: null
     });
-    if (paid && tierId && orderId) {
+    if (paid && orderVerified) {
       // Entitlement: one active plan row per order (client_ref = order id),
-      // granted idempotently with the same write batch.
+      // granted idempotently in the same write batch as the order stamp and
+      // the dedupe receipt.
       writes.push(env.DB.prepare(
         `INSERT INTO shipsite_plans (client_ref, tier, status, provider, provider_order_id, current_period_end, updated_at)
          VALUES (?, ?, 'active', 'stripe', ?, ?, ?)
@@ -407,7 +425,7 @@ export async function fulfillStripeEvent(event, env) {
     if (tierId) {
       const ref = orderId ?? `${projectId}:${object.id}`;
       writes.push(env.DB.prepare(
-        `INSERT INTO shipsite_plans (client_ref, tier, status, provider, provider_order_id, current_period_end, created_at)
+        `INSERT INTO shipsite_plans (client_ref, tier, status, provider, provider_order_id, current_period_end, updated_at)
          VALUES (?, ?, ?, 'stripe', ?, ?, ?)
          ON CONFLICT(client_ref) DO UPDATE SET tier = excluded.tier, status = excluded.status, current_period_end = excluded.current_period_end, updated_at = excluded.updated_at`
       ).bind(ref, tierId, active ? "active" : "canceled", object.id ?? null, periodEnd, nowMs));
