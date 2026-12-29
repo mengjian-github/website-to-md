@@ -12,24 +12,9 @@
   ],
   "sections": [
     {
-      "id": "tool",
-      "title": "Convert HTML to Markdown",
-      "body": "The converter sits right above this text. Give it HTML, take its clean Markdown: copy the result to your clipboard or download it as a .md file, with a live preview beside the source so you can check it before you take it. For a page you only have the link to, the [URL to Markdown converter](/url-to-markdown/) fetches it for you instead.",
-      "items": [
-        {
-          "title": "Paste or drop",
-          "body": "Paste HTML copied from a page's source, or drop a saved .html file into the input. A one-click sample fills in a worked example so you can see the output before using your own material."
-        },
-        {
-          "title": "Check before you take it",
-          "body": "The result opens as Markdown source with a safe rendered preview next to it, split so you can compare both without scrolling."
-        }
-      ]
-    },
-    {
       "id": "how-paste-works",
       "title": "How it works",
-      "body": "Four steps, and none of them needs an account. Everything from the second step onward happens in your browser, so the page keeps working offline once it has loaded.",
+      "body": "Four steps, and none of them needs an account. Everything from the second step onward happens in your browser, so the page keeps working offline once it has loaded, and a conversion takes well under a second on a document the size of a typical article. The tool reads the HTML you give it as data and writes Markdown out of it — there is no server in the loop and no queue to wait in.",
       "steps": [
         {
           "title": "Copy the page's HTML",
@@ -51,8 +36,8 @@
     },
     {
       "id": "fidelity-details",
-      "title": "What survives the conversion",
-      "body": "A good conversion is judged by what it keeps and what it removes. This one keeps the document structure and throws away everything that is not the document.",
+      "title": "What your HTML keeps",
+      "body": "A good conversion is judged by what it keeps and what it removes. This one keeps the document structure and throws away everything that is not the document. The example below is a small real snippet — the kind of fragment you get when you copy an article body out of a page's source — next to the exact Markdown the tool returns for it.",
       "items": [
         {
           "title": "Kept",
@@ -66,7 +51,16 @@
           "title": "Why this matters",
           "body": "Clean Markdown is what makes the output usable downstream — a model, a note-taking app or a static site all parse it without surprises. This is the same job the command-line pandoc converter ([Pandoc](https://pandoc.org/)) and open-source HTML-to-Markdown libraries ([html-to-markdown on GitHub](https://github.com/JohannesKaufmann/html-to-markdown)) have done for years, done here with nothing to install."
         }
-      ]
+      ],
+      "codeSample": {
+        "inputLabel": "A small real snippet — what you paste",
+        "input": "<article>\n  <h2>Composting in a small garden</h2>\n  <p>A balanced pile needs <strong>browns</strong> and\n  <strong>greens</strong> in roughly equal volume.</p>\n  <ul>\n    <li>Browns: dry leaves, cardboard</li>\n    <li>Greens: vegetable scraps, coffee grounds\n      <ul>\n        <li>Add them in thin layers</li>\n      </ul>\n    </li>\n  </ul>\n  <table>\n    <tr><th>Problem</th><th>Fix</th></tr>\n    <tr><td>Smell</td><td>Add browns, turn the pile</td></tr>\n    <tr><td>No heat</td><td>Add water and greens</td></tr>\n  </table>\n  <pre><code>ratio = browns / greens</code></pre>\n</article>",
+        "outputLabel": "The exact Markdown you get back",
+        "output": "## Composting in a small garden\n\nA balanced pile needs **browns** and **greens** in roughly equal volume.\n\n- Browns: dry leaves, cardboard\n- Greens: vegetable scraps, coffee grounds\n    - Add them in thin layers\n\n| Problem | Fix |\n| --- | --- |\n| Smell | Add browns, turn the pile |\n| No heat | Add water and greens |\n\n```\nratio = browns / greens\n```",
+        "loadHref": "#tool",
+        "loadLabel": "Load this example in the tool",
+        "note": "Reproducible, not illustrative: paste the left-hand HTML into the tool above and you get exactly the right-hand Markdown back. Nothing is invented or summarized, and the whole round trip runs in your browser."
+      }
     },
     {
       "id": "ai-pipelines",
@@ -110,14 +104,92 @@
             ],
             "status": "working"
           }
-        ],
-        "lastCheckedAt": "2026-12-22"
+        ]
       }
     },
     {
       "id": "get-clean-text",
       "title": "When you want text, not Markdown",
       "body": "Sometimes the job is not a format change at all — you just want the readable body text without any syntax. The [URL to Text extractor](/url-to-text/) runs the same stripping pass and returns plain text instead."
+    },
+    {
+      "id": "tool",
+      "title": "Paste HTML and convert it now",
+      "body": "The converter sits right above this text. Paste markup into the left panel, drop a saved .html file onto it, or switch to the URL mode and give it a public address — the Markdown appears in the right panel the moment you press Convert, with the elapsed time and the character count beside it. Copy it, download it as a .md file, or clear both panels and start over. Every line below explains what the conversion does with real markup, where it deliberately falls short, and what to check before you take the result somewhere else.",
+      "items": [
+        {
+          "title": "Paste or drop",
+          "body": "Paste HTML copied from a page's source, or drop a saved .html file into the input. A one-click sample fills in a worked example so you can see the output before using your own material."
+        },
+        {
+          "title": "Check before you take it",
+          "body": "The result opens as Markdown source with a safe rendered preview next to it, split so you can compare both without scrolling."
+        },
+        {
+          "title": "Nothing is uploaded",
+          "body": "The whole conversion is a few string operations on a parsed copy of your HTML, running in the page you already loaded. There is no upload step to audit and no copy of your document anywhere but your own machine, which is why the page keeps working with the network off."
+        },
+        {
+          "title": "Reading the example",
+          "body": "Follow one element from each side of the example above and you can predict the whole conversion. The h2 arrives as a ## heading with its text unchanged. The two strong tags become **bold** markers around the same words. The nested list keeps its depth: the sub-item sits one indent deeper than its parent, which is what tells a Markdown renderer it belongs to that item. The table becomes a grid with a header row and a separator line, one row per record. The pre/code block comes back fenced, so a renderer shows it as a code block and leaves the whitespace inside alone. Nothing was summarized, reworded or dropped — the output is the input's structure written in a different notation, and you can check that claim by pasting the snippet in yourself."
+        },
+        {
+          "title": "Nested tables and merged cells",
+          "body": "Markdown's table syntax is a flat grid: every row must carry the same number of columns, and no cell can contain another table. A layout table that nests tables inside cells, or spreads one record across several rows, or merges cells with colspan and rowspan, cannot survive that flattening intact — a two-column span becomes one ordinary cell and the grid comes out narrower than the screen showed. Plain data tables — one header row, one record per row — convert cleanly every time. If your source is a layout pretending to be a table, take the text with the plain-text extractor instead, or rebuild the table by hand from the rendered preview rather than repairing a broken grid."
+        },
+        {
+          "title": "Form controls, canvas and JavaScript-only pages",
+          "body": "Three kinds of content have no Markdown equivalent at all. Form controls — inputs, dropdowns, buttons — are dropped; the label text around them survives, the control itself does not. A page drawn entirely into a canvas or an SVG gives the converter no text nodes to read, so it returns almost nothing. And a page whose content is assembled by JavaScript after load looks like an empty shell in its View page source view — often little more than one div with a root id. None of these is a bug: the converter reads the HTML you give it, and in those cases the words are simply not in that HTML. Save the page from the browser after it has rendered (Ctrl+S, then Webpage, HTML only) and drop that file in, or use the URL to Markdown tool, which fetches the finished page."
+        },
+        {
+          "title": "Inline styles and presentation",
+          "body": "Colour, fonts, spacing, alignment and every other inline style or CSS rule are dropped on purpose. Markdown is a content format — it records what a thing is (a heading, a list item, a link) and leaves how it looks to whatever renders it, which is exactly why the same file reads well in a notes app, a code repository and a model prompt. Underline that carried no meaning disappears; bold and italic, which Markdown can express, are kept as ** and * markers. A page whose meaning lives only in its styling (a colour-coded legend, say) loses that layer, so skim the rendered preview for anything the flat output cannot carry."
+        },
+        {
+          "title": "Large files and big documents",
+          "body": "A dropped file can run to 24 MB, which covers a book-length manuscript or a saved page with its markup intact, and the conversion itself stays fast because it is local string and DOM work with no round trip. Very large documents are easier to check in pieces: convert a chapter, read it, then the next, so a quirk on page forty is found where it happened rather than hunted in one enormous output. If a single file keeps stalling your editor rather than the tool, split it at its section boundaries — the tool takes a fragment as happily as a whole document."
+        },
+        {
+          "title": "Special characters come out escaped",
+          "body": "Text that would otherwise be read as Markdown syntax is escaped, so meaning survives the trip. A literal asterisk in a price becomes \\*, an underscore in a file name stays literal, and a pipe inside a table cell is escaped so it cannot be mistaken for a column break. Code blocks are the exception: text inside a fence is left alone, because a renderer treats everything there as literal. If your destination parser chokes on the backslashes, a single find-and-replace pass over the output clears them — but leave the escapes in when the text genuinely contains markup characters, or the next render will mangle it."
+        },
+        {
+          "title": "Relative links and images",
+          "body": "A relative href like /pricing/ means nothing once the Markdown leaves its page, so links and image sources are resolved against the page's own address (or a base tag) when the tool knows it, and kept as absolute URLs in the output. Images keep their alt text, so a document converted with its images still describes them even where they are not displayed. Anchors that only point inside the same page are left as plain text, since a bare fragment links nowhere once the page is gone. If you paste a fragment copied out of source view, the relative links in it cannot be resolved and stay as they were — paste the whole page, or fix the few links by hand."
+        },
+        {
+          "title": "Blockquotes, rules and the leftovers",
+          "body": "Blockquotes come back prefixed with > on every line, horizontal rules become ---, and figure captions keep their text as an ordinary paragraph. Definition lists, MathML and other exotic constructs fall back to their readable text content, which is usually the right outcome: the words arrive, the specialized wrapper does not. The reliable habit is the same for all of them — convert, glance at the rendered preview beside the source, and only then copy or download. The preview is the cheapest possible check, and it sits next to the output so nothing needs scrolling between them."
+        },
+        {
+          "title": "What to try instead",
+          "body": "When a page defeats this tool, another one on this site is usually the right route. A public page that renders itself with JavaScript goes through the [URL to Markdown converter](/url-to-markdown/), which fetches the finished page rather than its source. A whole documentation site belongs in [Docs to Markdown](/docs-to-markdown/), which crawls the same-origin pages in batch. When you want the words without any syntax at all, the plain-text extractor strips the same noise and returns readable text. Keep this page for the case it is best at: HTML you already have, pasted or dropped, converted privately in one step."
+        },
+        {
+          "title": "If the output is empty",
+          "body": "Empty output almost always means the paste had no visible content in it. If you copied from View page source on a page that builds itself with JavaScript, the source can be little more than an empty div with a root id — the text was never in that HTML. Save the page from the browser after it has rendered (Ctrl+S, then Webpage, HTML only) and drop that file in instead. A file that holds only scripts and styles converts to an empty result by design: the converter removes them rather than leaking code into your document."
+        },
+        {
+          "title": "If tables come out garbled",
+          "body": "A table that spreads one record over several rows, or merges cells with colspan and rowspan, cannot survive the flattening that Markdown's grid format requires: every row comes out with the same number of columns, and merged cells leave blanks. Plain data tables — one header row, one record per row — convert cleanly. For a layout pretending to be a table, take the text with the [URL to Text extractor](/url-to-text/) instead, or rebuild the table by hand from the rendered preview."
+        },
+        {
+          "title": "If headings are missing",
+          "body": "Markdown headings come from real h1–h6 tags. A page that fakes its titles with a big bold div gives the converter nothing to mark up, so the text arrives with no # levels. Check the rendered preview: if a line looks like a title but carries no level, add the #'s after copying, or fix the snippet first. Heading levels are kept as the page used them — an h2 stays ##, whatever size it was on screen. If the whole page comes back as one undifferentiated run of text, the source probably wraps everything in divs; the sample action shows what a properly tagged document should look like."
+        },
+        {
+          "title": "Pasting from Word, Google Docs or an email",
+          "body": "Word processors and mail clients wrap copied text in enormous HTML: hidden style blocks, conditional comments for old Office versions, tracking pixels, spans on every sentence and font tags that name fonts nobody chose deliberately. The converter ignores all of it. Paste a memo, a newsletter or a chapter drafted in Google Docs and what comes back is the document's skeleton — headings in order, paragraphs separated, lists intact, bold and italic where the author actually used them. Links survive with their addresses; footnote references in Word become plain bracketed text because Word encodes them as proprietary field codes rather than ordinary markup. Newsletters lose their two-column grids and their images-with-fallback rows: a single-column reading order is what remains, which is usually what you wanted from a newsletter anyway."
+        },
+        {
+          "title": "Whitespace, indentation and blank lines",
+          "body": "HTML collapses runs of whitespace, so the converter does the same: the spaces, tabs and line breaks that exist only to indent source code in a template never appear in the output. Block-level elements are separated by exactly one blank line, so the Markdown you get is already formatted the way a Markdown renderer expects, not a paragraph glued to a heading. Inside a pre block the opposite rule applies — every space and every newline is meaningful, so they are all kept exactly as the author wrote them. Indented continuation lines inside a multi-line paragraph are unwrapped into a single flowing line, because hard line breaks inside a paragraph would render as spurious breaks in most Markdown viewers. If you need the original line breaks preserved as literal breaks, add two trailing spaces per line afterwards; the tool never guesses where a break was intended."
+        },
+        {
+          "title": "Task lists, footnotes and math",
+          "body": "GitHub-flavored constructs convert where the source gives honest markup. A checkbox rendered as an input of type checkbox inside a list item becomes - [ ] or - [x], chosen by its checked attribute, so a to-do list pasted from GitHub stays a to-do list. Strikethrough written with del or s tags becomes double tilde syntax. Superscript and subscript tags become the plain text they contain, because most Markdown dialects have no native equivalent — a footnote reference becomes a bracketed number you can wire into your target's footnote syntax yourself. TeX written in plain text inside a code span or a paragraph is carried through character for character; TeX rendered by MathJax into layered spans and special fonts is not recoverable, so copy the source TeX from the page instead of the rendered form."
+        }
+      ]
     }
   ],
   "faq": [

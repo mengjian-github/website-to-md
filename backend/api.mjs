@@ -412,24 +412,43 @@ export async function fulfillStripeEvent(event, env) {
     }
   } else if (type === "customer.subscription.created" || type === "customer.subscription.updated") {
     if (!stripeEventProjectOk(event, env)) return true;
-    const active = object.status === "active" || object.status === "trialing";
+    // Status alone never grants access: subscription.active (or trialing) is
+    // not a payment. The plan only turns active when this project's own order
+    // for the subscription was already verified paid — same project, same
+    // livemode, matching tier — via the verified checkout.session.completed
+    // path (amount, currency and buyer checked against the local order there).
+    // A promised trial is preserved separately as its own 'trialing' state.
+    const subStatus = object.status;
     const periodEnd = entitlementPeriodEnd(object.current_period_end);
     const buyerEmail = object.metadata?.buyer_email ?? null;
+    let verifiedPaid = false;
+    if (orderId) {
+      const order = await env.DB.prepare(
+        "SELECT order_id, project_id, tier, livemode, status FROM shipsite_orders WHERE order_id = ? AND provider = 'stripe'"
+      ).bind(orderId).first();
+      verifiedPaid = Boolean(
+        order && order.project_id === projectId &&
+        order.status === "paid" &&
+        tierId && order.tier === tierId &&
+        (event.livemode ? 1 : 0) === order.livemode
+      );
+    }
     if (orderId) {
       stampOrder(orderId, {
         tier: tierId, buyerEmail,
-        status: active ? "paid" : object.status,
+        status: verifiedPaid ? "paid" : subStatus,
         subscriptionId: object.id ?? null, periodEnd
       });
     }
     if (tierId) {
       const ref = orderId ?? `${projectId}:${object.id}`;
+      const planStatus = verifiedPaid ? "active" : (subStatus === "trialing" ? "trialing" : "canceled");
       writes.push(env.DB.prepare(
         `INSERT INTO shipsite_plans (client_ref, tier, status, provider, provider_order_id, current_period_end, updated_at)
          VALUES (?, ?, ?, 'stripe', ?, ?, ?)
          ON CONFLICT(client_ref) DO UPDATE SET tier = excluded.tier, status = excluded.status, current_period_end = excluded.current_period_end, updated_at = excluded.updated_at`
-      ).bind(ref, tierId, active ? "active" : "canceled", object.id ?? null, periodEnd, nowMs));
-      granted = true;
+      ).bind(ref, tierId, planStatus, object.id ?? null, periodEnd, nowMs));
+      granted = verifiedPaid;
     }
   } else if (type === "customer.subscription.deleted") {
     if (!stripeEventProjectOk(event, env)) return true;
@@ -445,17 +464,24 @@ export async function fulfillStripeEvent(event, env) {
     granted = true;
   } else if (type === "invoice.paid" || type === "invoice.payment_succeeded") {
     if (!stripeEventProjectOk(event, env)) return true;
+    // Only a genuinely paid invoice (payment_status=paid, non-zero amount)
+    // may mark its plan active; a draft/uncollectible invoice grants nothing.
+    // The ref matches the row the verified checkout or subscription path
+    // created (UPDATE only — this branch never stands up a new plan row).
+    const invoicePaid =
+      (object.status === "paid" || object.paid === true) &&
+      Number(object.amount_paid ?? 0) > 0;
     const periodEnd = entitlementPeriodEnd(object.period_end ?? object.lines?.data?.[0]?.period?.end);
     const ref = typeof object.subscription === "string" ? `${projectId}:${object.subscription}` : orderId;
-    if (ref) {
+    if (ref && invoicePaid) {
       writes.push(env.DB.prepare(
         `UPDATE shipsite_plans SET status = 'active', current_period_end = COALESCE(?, current_period_end), updated_at = ? WHERE client_ref = ?`
       ).bind(periodEnd, nowMs, ref));
     }
-    if (orderId) {
+    if (orderId && invoicePaid) {
       stampOrder(orderId, { status: "paid", tier: tierId, periodEnd });
     }
-    granted = true;
+    granted = invoicePaid;
   } else if (type === "charge.refunded" || type === "refund.updated" || type === "refund.created") {
     if (!stripeEventProjectOk(event, env)) return true;
     const refunded = type !== "refund.created" || object.status === "succeeded";

@@ -36,6 +36,7 @@ export function renderSections(c: PageContent, opts?: { toolId?: string; checked
   for (const s of c.sections ?? []) {
     if (opts?.toolId && s.id === opts.toolId) {
       if (s.body) out.push(<p key={s.id} className="tool-follow">{inline(s.body)}</p>);
+      if (s.items?.length) out.push(<Points key={`${s.id}-items`} items={s.items.map(toPoint)} />);
       continue;
     }
     if (s.id === "plans" && opts?.plans) {
