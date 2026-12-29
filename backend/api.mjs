@@ -372,19 +372,37 @@ export async function fulfillStripeEvent(event, env) {
   if (type === "checkout.session.completed" || type === "checkout.session.async_payment_succeeded") {
     if (!stripeEventProjectOk(event, env)) return true; // acknowledged, no side effect
     const amountTotal = typeof object.amount_total === "number" ? object.amount_total : null;
-    const currency = typeof object.currency === "string" ? object.currency : null;
-    const paid = object.payment_status === "paid" || object.payment_status === "no_payment_required";
+    const currency = typeof object.currency === "string" ? object.currency.toLowerCase() : null;
     const buyerEmail = object.customer_details?.email ?? object.customer_email ?? null;
     const subscriptionId = typeof object.subscription === "string" && object.subscription ? object.subscription : null;
-    const status = paid ? "paid" : "pending";
+    // Cash paid events only: no_payment_required never counts as a paid write.
+    const paid = object.payment_status === "paid";
+    // A grant needs a local order this project created, matching this exact
+    // session's tier, currency, amount and buyer — never inferred from the
+    // event's own metadata alone.
+    let order = null;
+    if (orderId) {
+      order = await env.DB.prepare(
+        "SELECT order_id, project_id, tier, currency, amount_paid, buyer_email, status FROM shipsite_orders WHERE order_id = ? AND provider = 'stripe'"
+      ).bind(orderId).first();
+    }
+    const orderVerified = Boolean(
+      order && order.project_id === projectId &&
+      tierId && order.tier === tierId &&
+      currency && String(order.currency ?? "").toLowerCase() === currency &&
+      typeof amountTotal === "number" && order.amount_paid === amountTotal &&
+      (!buyerEmail || !order.buyer_email || String(order.buyer_email).toLowerCase() === String(buyerEmail).toLowerCase())
+    );
     stampOrder(orderId, {
       tier: tierId, period: typeof metadata.period === "string" ? metadata.period : null,
-      buyerEmail, currency, amountPaid: amountTotal, status,
+      buyerEmail, currency, amountPaid: amountTotal,
+      status: paid ? (orderVerified ? "paid" : "pending") : "pending",
       subscriptionId, periodEnd: null
     });
-    if (paid && tierId && orderId) {
+    if (paid && orderVerified) {
       // Entitlement: one active plan row per order (client_ref = order id),
-      // granted idempotently with the same write batch.
+      // granted idempotently in the same write batch as the order stamp and
+      // the dedupe receipt.
       writes.push(env.DB.prepare(
         `INSERT INTO shipsite_plans (client_ref, tier, status, provider, provider_order_id, current_period_end, updated_at)
          VALUES (?, ?, 'active', 'stripe', ?, ?, ?)
@@ -407,7 +425,7 @@ export async function fulfillStripeEvent(event, env) {
     if (tierId) {
       const ref = orderId ?? `${projectId}:${object.id}`;
       writes.push(env.DB.prepare(
-        `INSERT INTO shipsite_plans (client_ref, tier, status, provider, provider_order_id, current_period_end, created_at)
+        `INSERT INTO shipsite_plans (client_ref, tier, status, provider, provider_order_id, current_period_end, updated_at)
          VALUES (?, ?, ?, 'stripe', ?, ?, ?)
          ON CONFLICT(client_ref) DO UPDATE SET tier = excluded.tier, status = excluded.status, current_period_end = excluded.current_period_end, updated_at = excluded.updated_at`
       ).bind(ref, tierId, active ? "active" : "canceled", object.id ?? null, periodEnd, nowMs));
@@ -519,15 +537,42 @@ async function contact(request, env) {
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !message || message.length > 5000) {
     return json({ error: "bad_request", detail: "a valid email and a message are required" }, 400);
   }
+  if (!env.DB || typeof env.DB.batch !== "function") return json({ error: "storage_unavailable" }, 503);
+  // The production form has a numeric key and stores email, message and
+  // Unix time. Keep the rolling limit in the existing usage buckets so
+  // neither the address nor a rate-limit identifier enters the inbox.
+  const now = Date.now();
+  const span = 600000;
+  const period = Math.floor(now / span);
   const ip = request.headers.get("CF-Connecting-IP") ?? "unknown";
-  const windowStart = new Date(Date.now() - 10 * 60 * 1000).toISOString();
-  const recent = await env.DB.prepare(
-    "SELECT COUNT(*) AS n FROM shipsite_contact_messages WHERE ip_hash = ? AND created_at > ?"
-  ).bind(await digest(ip), windowStart).first();
-  if ((recent?.n ?? 0) >= 3) return json({ error: "rate_limited", detail: "too many messages, try again later" }, 429);
-  await env.DB.prepare(
-    "INSERT INTO shipsite_contact_messages (id, email, subject, message, ip_hash, created_at) VALUES (?, ?, ?, ?, ?, ?)"
-  ).bind(crypto.randomUUID(), email.slice(0, 200), String(body?.subject ?? "").slice(0, 200), message, await digest(ip), new Date().toISOString()).run();
+  const contactKey = async at => "contact:v1:" + await digest("form:" + at + ":" + ip);
+  const [current, previous] = await Promise.all([contactKey(period), contactKey(period - 1)]);
+  const bucket = "form:" + crypto.randomUUID();
+  try {
+    // The second insert only sees a ticket from this request. The two
+    // writes commit together even when multiple tabs submit at once.
+    const [, ticket, stored] = await env.DB.batch([
+      env.DB.prepare(
+        "DELETE FROM usage_counters WHERE subject GLOB 'contact:v1:*' AND bucket GLOB 'form:*' AND updated_at <= ?"
+      ).bind(now - span),
+      env.DB.prepare(
+        "INSERT INTO usage_counters (subject, bucket, count, updated_at) " +
+        "SELECT ?, ?, 1, ? WHERE (SELECT COUNT(*) FROM usage_counters " +
+        "WHERE subject IN (?, ?) AND bucket GLOB 'form:*' AND updated_at > ?) < 3"
+      ).bind(current, bucket, now, current, previous, now - span),
+      env.DB.prepare(
+        "INSERT INTO shipsite_contact_messages (email, message, created_at) " +
+        "SELECT ?, ?, ? WHERE EXISTS (SELECT 1 FROM usage_counters WHERE subject = ? AND bucket = ?)"
+      ).bind(email.slice(0, 200), message, Math.floor(now / 1000), current, bucket),
+    ]);
+    if (!ticket?.success || !stored?.success) return json({ error: "storage_unavailable" }, 503);
+    if (ticket.meta?.changes === 0 && stored.meta?.changes === 0) {
+      return json({ error: "rate_limited", detail: "too many messages, try again later" }, 429);
+    }
+    if (ticket.meta?.changes !== 1 || stored.meta?.changes !== 1) return json({ error: "storage_unavailable" }, 503);
+  } catch {
+    return json({ error: "storage_unavailable" }, 503);
+  }
   return json({ ok: true, stored: true });
 }
 
