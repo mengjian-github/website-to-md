@@ -9,7 +9,7 @@ const PRODUCTS: Record<string, { product: string; price: string; period: string;
   Pro: { product: "pro", price: "$9", period: "/mo", cta: "Start Pro", billing: "month", featured: true },
   "Pro yearly": { product: "pro-annual", price: "$86", period: "/yr", cta: "Start Pro yearly", billing: "year" },
   Team: { product: "team", price: "$29", period: "/mo", cta: "Start Team", billing: "month" },
-  "Team yearly": { product: "team-yearly", price: "$290", period: "/yr", cta: "Start Team yearly", billing: "year" },
+  "Team yearly": { product: "team-annual", price: "$290", period: "/yr", cta: "Start Team yearly", billing: "year" },
 };
 
 export default function PricingPage({ content, config }: { content?: PageContent; config?: SiteConfig }) {

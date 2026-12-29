@@ -536,22 +536,197 @@ async function payWebhook(request, env) {
   return json({ received: true }, 200);
 }
 
+// --- Checkout (Stripe hosted, tagged with this project's ids) ---
+
+// The approved pricing contract: tier id -> amount and billing interval.
+const PAY_TIERS = {
+  "pro": { usd: 9, interval: "month" },
+  "pro-annual": { usd: 86, interval: "year" },
+  "team": { usd: 29, interval: "month" },
+  "team-annual": { usd: 290, interval: "year" }
+};
+
+function payKey(env) {
+  if (typeof env.PAYMENT_SECRET_KEY === "string" && env.PAYMENT_SECRET_KEY) return env.PAYMENT_SECRET_KEY;
+  if (typeof env.PAYMENT_TEST_SECRET_KEY === "string" && env.PAYMENT_TEST_SECRET_KEY) return env.PAYMENT_TEST_SECRET_KEY;
+  return null;
+}
+
+function payMode(key) {
+  return typeof key === "string" && (key.startsWith("sk_live_") || key.startsWith("rk_live_")) ? "live" : "test";
+}
+
+function isBrowserNavigation(request) {
+  const accept = request.headers.get("Accept") ?? "";
+  const fetchMode = request.headers.get("Sec-Fetch-Mode") ?? "";
+  return accept.includes("text/html") && fetchMode === "navigate";
+}
+
+function checkoutUnavailable(request, status) {
+  if (isBrowserNavigation(request)) {
+    const origin = new URL(request.url).origin;
+    return Response.redirect(`${origin}/pricing/?checkout=unavailable`, 303);
+  }
+  return json({ error: "not_for_sale", detail: status ?? "sales are not enabled for this site yet" }, 400);
+}
+
+async function stripeApi(key, path, params) {
+  const headers = { Authorization: `Bearer ${key}` };
+  let url = `https://api.stripe.com/v1/${path}`;
+  let body;
+  if (params) {
+    headers["Content-Type"] = "application/x-www-form-urlencoded";
+    body = new URLSearchParams(params).toString();
+  }
+  const res = await fetch(url, { method: params ? "POST" : "GET", headers, body });
+  let data = null;
+  try { data = await res.json(); } catch { /* leave null */ }
+  return { ok: res.ok, data };
+}
+
+// The active price this project tagged for the tier, checked against the
+// contract amount and interval; null when missing or mismatched.
+async function findTierPrice(key, tier, env) {
+  const spec = PAY_TIERS[tier];
+  if (!spec) return null;
+  const project = env.SHIPSITE_PROJECT_ID ?? "";
+  const query = `metadata['shipsite_project_id']:'${project}' AND metadata['shipsite_tier_id']:'${tier}' AND active:'true'`;
+  const res = await stripeApi(key, `prices/search?query=${encodeURIComponent(query)}&limit=10`);
+  for (const price of res.data?.data ?? []) {
+    const recurring = price.recurring ?? {};
+    if (price.unit_amount === spec.usd * 100 && price.currency === "usd" &&
+        recurring.interval === spec.interval && recurring.interval_count === 1) {
+      return price.id;
+    }
+  }
+  return null;
+}
+
 async function payCheckout(request, env) {
-  return json({ error: "not_for_sale", detail: "sales are not enabled for this site yet" }, 400);
+  const key = payKey(env);
+  const url = new URL(request.url);
+  const plan = url.searchParams.get("plan") ?? "";
+  if (!PAY_TIERS[plan]) return checkoutUnavailable(request, "unknown_plan");
+  if (!key || !env.DB) return checkoutUnavailable(request);
+  const priceId = await findTierPrice(key, plan, env);
+  if (!priceId) return checkoutUnavailable(request, "price_missing");
+
+  const spec = PAY_TIERS[plan];
+  const orderId = crypto.randomUUID();
+  const origin = url.origin;
+  const nowMs = Date.now();
+  // The pending order is persisted BEFORE the session is created, so a
+  // verified callback always finds the row it must match.
+  try {
+    await env.DB.prepare(
+      `INSERT INTO shipsite_orders (order_id, provider, tier, period, currency, amount_paid, livemode, status, project_id, updated_at)
+       VALUES (?, 'stripe', ?, ?, 'usd', ?, ?, 'pending', ?, ?)`
+    ).bind(orderId, plan, spec.interval, spec.usd * 100, payMode(key) === "live" ? 1 : 0, env.SHIPSITE_PROJECT_ID ?? "", nowMs).run();
+  } catch {
+    return checkoutUnavailable(request, "order_storage_failed");
+  }
+
+  const metadata = {
+    order_id: orderId,
+    shipsite_project_id: env.SHIPSITE_PROJECT_ID ?? "",
+    shipsite_tier_id: plan,
+    period: spec.interval
+  };
+  const params = {
+    mode: "subscription",
+    "line_items[0][price]": priceId,
+    "line_items[0][quantity]": "1",
+    client_reference_id: orderId,
+    success_url: `${origin}/api/pay/return?order=${orderId}&session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${origin}/pricing/?checkout=canceled`,
+    "metadata[order_id]": orderId,
+    "metadata[shipsite_project_id]": metadata.shipsite_project_id,
+    "metadata[shipsite_tier_id]": plan,
+    "metadata[period]": spec.interval,
+    "subscription_data[metadata][order_id]": orderId,
+    "subscription_data[metadata][shipsite_project_id]": metadata.shipsite_project_id,
+    "subscription_data[metadata][shipsite_tier_id]": plan
+  };
+  const res = await stripeApi(key, "checkout/sessions", params);
+  const sessionUrl = res.data?.url;
+  if (!res.ok || typeof sessionUrl !== "string") {
+    return checkoutUnavailable(request, "checkout_failed");
+  }
+  if (isBrowserNavigation(request)) return Response.redirect(sessionUrl, 303);
+  return json({ url: sessionUrl, order_id: orderId }, 200);
+}
+
+// The hosted checkout's success landing: retrieve the exact original session
+// server-side, verify it against the pending local order, then grant with the
+// same idempotent write the webhook uses. Always ends in a page, never JSON.
+async function payReturn(request, env) {
+  const key = payKey(env);
+  const url = new URL(request.url);
+  const origin = url.origin;
+  const back = (state) => Response.redirect(`${origin}/pricing/?checkout=${state}`, 303);
+  const orderId = url.searchParams.get("order") ?? "";
+  const sessionId = url.searchParams.get("session_id") ?? "";
+  if (!key || !env.DB || !orderId || !sessionId || !sessionId.startsWith("cs_")) return back("canceled");
+  const res = await stripeApi(key, `checkout/sessions/${encodeURIComponent(sessionId)}`);
+  const session = res.data;
+  if (!res.ok || !session) return back("unverified");
+  const meta = session.metadata ?? {};
+  if (meta.order_id !== orderId || meta.shipsite_project_id !== (env.SHIPSITE_PROJECT_ID ?? "")) return back("unverified");
+
+  const order = await env.DB.prepare(
+    "SELECT order_id, project_id, tier, currency, amount_paid, status FROM shipsite_orders WHERE order_id = ? AND provider = 'stripe'"
+  ).bind(orderId).first();
+  if (!order || order.project_id !== (env.SHIPSITE_PROJECT_ID ?? "")) return back("unverified");
+
+  if (session.payment_status === "paid") {
+    const paidOk = order.tier === meta.shipsite_tier_id &&
+      typeof session.amount_total === "number" && order.amount_paid === session.amount_total &&
+      String(order.currency ?? "") === String(session.currency ?? "").toLowerCase();
+    const nowMs = Date.now();
+    if (paidOk) {
+      await env.DB.batch([
+        env.DB.prepare(
+          `UPDATE shipsite_orders SET status = 'paid', provider_order_id = ?, subscription_id = ?, updated_at = ? WHERE order_id = ?`
+        ).bind(session.id ?? null, typeof session.subscription === "string" ? session.subscription : null, nowMs, orderId),
+        env.DB.prepare(
+          `INSERT INTO shipsite_plans (client_ref, tier, status, provider, provider_order_id, current_period_end, updated_at)
+           VALUES (?, ?, 'active', 'stripe', ?, ?, ?)
+           ON CONFLICT(client_ref) DO UPDATE SET tier = excluded.tier, status = 'active', updated_at = excluded.updated_at`
+        ).bind(orderId, meta.shipsite_tier_id, session.id ?? null, null, nowMs)
+      ]);
+      return back("paid");
+    }
+    return back("mismatch");
+  }
+  if (session.payment_status === "unpaid") return back("pending");
+  return back("canceled");
 }
 
 async function payPortal(request, env) {
-  return json({ error: "not_for_sale" }, 400);
-}
-
-async function payReturn(request, env) {
-  return json({ error: "not_for_sale" }, 400);
+  if (!payKey(env)) return json({ error: "not_for_sale" }, 400);
+  return json({ error: "portal_unavailable" }, 400);
 }
 
 async function payStatus(request, env) {
-  const key = env.PAYMENT_SECRET_KEY;
-  const live = typeof key === "string" && (key.startsWith("sk_live_") || key.startsWith("rk_live_"));
-  return json({ keysBound: Boolean(key), mode: live ? "live" : "test", ready: false, project: env.SHIPSITE_PROJECT_ID ?? null, products: [] });
+  const key = payKey(env);
+  const mode = payMode(key);
+  const products = [];
+  if (key) {
+    const project = env.SHIPSITE_PROJECT_ID ?? "";
+    const query = `metadata['shipsite_project_id']:'${project}' AND active:'true'`;
+    const res = await stripeApi(key, `prices/search?query=${encodeURIComponent(query)}&limit=20`);
+    for (const price of res.data?.data ?? []) {
+      const tier = price.metadata?.shipsite_tier_id;
+      if (tier) products.push({ tier, price: price.id, unit_amount: price.unit_amount, interval: price.recurring?.interval ?? null });
+    }
+  }
+  return json({
+    keysBound: Boolean(key),
+    mode,
+    ready: Boolean(key) && products.length > 0,
+    project: env.SHIPSITE_PROJECT_ID ?? null,
+    products
+  });
 }
 
 async function contact(request, env) {
