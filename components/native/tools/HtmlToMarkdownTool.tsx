@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { htmlToMarkdown, htmlToText, SAMPLE_HTML, DOC_PAGE_HTML } from "@/lib/html-to-markdown";
 import { MarkdownPreview } from "@/lib/markdown-preview";
 import { formatMessage, type UiStrings } from "@/lib/ui-strings";
+import { TrackTask } from "@/components/TrackTask";
 
 /** Browsers read far bigger saved pages than this comfortably; convert runs in
  * sections above the per-call character limit, so nothing is refused. */
@@ -372,28 +373,26 @@ export function HtmlToMarkdownTool({ t, title, id }: ToolProps) {
 
   const outputLabel = format === "markdown" ? t.toolOutputTitle : t.toolFormatText;
 
+  // A sample-loaded run (Try a sample, or the ?sample deep link) is reported
+  // as a sample, not real usage, until the visitor replaces the input.
+  const isSampleInput = input === "local" && (source === SAMPLE_HTML || source === DOC_PAGE_HTML);
+  const trackState =
+    state === "empty"
+      ? "idle"
+      : state === "selected_or_uploaded"
+      ? "ready"
+      : state === "processing"
+      ? "working"
+      : state === "success"
+      ? "complete"
+      : "error";
+
   return (
-    <section
+    <div data-shipsite-sample={isSampleInput ? "" : undefined}>
+      <TrackTask capability="html-to-markdown" operation="convert" state={trackState} error={state === "validation_error" ? "invalid_input" : state === "runtime_error" ? "conversion_failed" : undefined} />
+      <section
       id={id ?? "tool"}
       className="workbench"
-      data-capability="html-to-markdown"
-      data-operation="convert"
-      data-state={
-        state === "processing"
-          ? "working"
-          : state === "success"
-            ? "result"
-            : state.endsWith("error")
-              ? "error"
-              : state
-      }
-      data-error={
-        state === "validation_error"
-          ? "invalid_input"
-          : state === "runtime_error"
-            ? "conversion_failed"
-            : undefined
-      }
       data-tool-output
     >
       <div className="workbench__bar">
@@ -553,5 +552,6 @@ export function HtmlToMarkdownTool({ t, title, id }: ToolProps) {
         </div>
       )}
     </section>
+    </div>
   );
 }
