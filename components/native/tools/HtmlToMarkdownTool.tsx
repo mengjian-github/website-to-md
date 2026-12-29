@@ -382,7 +382,7 @@ export function HtmlToMarkdownTool({ t, title, id }: ToolProps) {
         state === "processing"
           ? "working"
           : state === "success"
-            ? "result"
+            ? "success"
             : state.endsWith("error")
               ? "error"
               : state
