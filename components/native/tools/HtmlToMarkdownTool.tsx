@@ -4,7 +4,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { htmlToMarkdown, htmlToText, SAMPLE_HTML, DOC_PAGE_HTML } from "@/lib/html-to-markdown";
 import { MarkdownPreview } from "@/lib/markdown-preview";
 import { formatMessage, type UiStrings } from "@/lib/ui-strings";
-import { TrackTask } from "@/components/TrackTask";
 
 /** Browsers read far bigger saved pages than this comfortably; convert runs in
  * sections above the per-call character limit, so nothing is refused. */
@@ -389,10 +388,13 @@ export function HtmlToMarkdownTool({ t, title, id }: ToolProps) {
 
   return (
     <div data-shipsite-sample={isSampleInput ? "" : undefined}>
-      <TrackTask capability="html-to-markdown" operation="convert" state={trackState} error={state === "validation_error" ? "invalid_input" : state === "runtime_error" ? "conversion_failed" : undefined} />
       <section
       id={id ?? "tool"}
       className="workbench"
+      data-capability="html-to-markdown"
+      data-operation="tool-spec"
+      data-state={trackState}
+      data-error={trackState === "error" ? (state === "validation_error" ? "invalid_input" : "conversion_failed") : undefined}
       data-tool-output
     >
       <div className="workbench__bar">
