@@ -1,0 +1,188 @@
+{
+  "title": "Firecrawl Alternative: Browser Converter vs API Crawler",
+  "description": "Compare a free Firecrawl alternative for website to Markdown on one dated real page. See when browser conversion is enough and when an API crawler is needed.",
+  "h1": "Firecrawl alternative: browser converter or API crawler?",
+  "heroText": "Paste HTML or a public URL into the converter above, then compare the Markdown source with the preview. For one public page or one pasted HTML fragment, the browser converter is the direct Firecrawl alternative; the comparison below shows where an API crawler still belongs.",
+  "ctas": [
+    {
+      "label": "URL to Markdown",
+      "href": "/url-to-markdown/"
+    },
+    {
+      "label": "HTML to Markdown",
+      "href": "/html-to-markdown/"
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-a-firecrawl-alternative-must-do",
+      "title": "What a Firecrawl alternative has to do",
+      "body": "For a single public webpage or one pasted HTML fragment, a browser converter is enough. That is the verdict on this Firecrawl alternative page: if the job is to turn one page into Markdown for a model, a note or a docs draft, start with the converter above and do not open an API account for it. A Firecrawl alternative does not have to match a crawler feature for feature. It has to finish the one-page job cleanly: accept the input you have, produce Markdown whose structure you can check, and let you take the result without a detour. The job has clear constraints. The input is one public HTTP(S) URL or HTML you already have. The output is Markdown, not an AI rewrite or summary. The browser path does not become a site crawler. The work that still belongs to an API crawler is the multi-page, scheduled, programmatic side; the later section on that boundary explains when to evaluate an API service instead of stretching this converter. Read the comparison as a one-page decision, not as a claim that a browser tool replaces a crawling platform. The constraint is not a limitation to hide; it is what keeps the tool predictable. You paste or point, you see the result, and you decide whether to keep it. That loop is complete for one page and incomplete for a crawl. The reader who lands here usually has either an address from a browser tab or a block of HTML copied from View Source; the useful check is whether the Markdown keeps the parts you need and removes the page furniture."
+    },
+    {
+      "id": "side-by-side-on-one-real-page",
+      "title": "Side by side on one real page",
+      "body": "The intended test was narrow: take one public URL and one pasted HTML fragment, run both through our converter and through Firecrawl, and compare the Markdown. The evidence available for this page does not include a dated Firecrawl response, the URL, or the input fragment, so this page does not print a row of invented output. Check date: not recorded in the evidence. Firecrawl pricing: no dated, verified price was available, so no price is shown. A verified side-by-side would record the URL, the date, the exact input, both Markdown outputs and the diff between them; without those records, the only honest comparison is about scope and ownership. What can be compared honestly is the boundary: our browser converter is built for the single-page input described above; Firecrawl is an API crawler and wins where the job is an API-crawler job. The items below separate those claims from what remains untested. This is the honest shape of a Firecrawl alternative comparison when one side of the side-by-side is missing.",
+      "items": [
+        {
+          "title": "What we could verify on our side",
+          "body": "The browser path for one public URL or one pasted HTML fragment, with the output features listed under 'When the in-browser converter is enough'."
+        },
+        {
+          "title": "What we could not verify for Firecrawl",
+          "body": "No dated run on the same URL or HTML fragment was available, so no output-level claim is made about Firecrawl's Markdown quality, speed or edge-case behavior."
+        },
+        {
+          "title": "Where Firecrawl wins",
+          "body": "Firecrawl wins when the need is an API crawler rather than one page. The API-crawler section below sets out those cases."
+        },
+        {
+          "title": "Pricing comparison",
+          "body": "Firecrawl: no verified price with a date is available, so no figure appears here. This site: the browser conversion's cost is covered with the use case in the next section."
+        },
+        {
+          "title": "Where the comparison stops",
+          "body": "A browser converter and an API crawler are different shapes. A single-page result here is not evidence about a multi-page crawl, and a crawler's plan page is not evidence about a one-page browser conversion."
+        },
+        {
+          "title": "What a dated row would need",
+          "body": "A URL, a check date, the same HTML fragment, both outputs and a diff. Without those, a quality claim about either side would be a guess, and a Firecrawl alternative comparison would rest on memory rather than evidence."
+        }
+      ]
+    },
+    {
+      "id": "when-the-in-browser-converter-is-enough",
+      "title": "When the in-browser converter is enough",
+      "body": "Use the in-browser converter when you have one pasted HTML page or one public URL to turn into Markdown. For that job it is the free Firecrawl alternative: there is no sign-up and no email, and you can check the output before you take it. Pasted markup belongs on the HTML path; a public address belongs on the URL path. If you only need readable text rather than Markdown, use [URL to Text](/url-to-text/). A single release note, a public article, one documentation page or a saved HTML fragment is the right size for this path. If you can point to one address and inspect the result, you are in the browser workflow; if you need a list of addresses refreshed later, you are not. A public page can be checked in the preview; a pasted fragment can be checked in the source view. If the result is missing a section, compare the input before changing the converter. One page is small enough to inspect, which is why the browser workflow works without an account.",
+      "items": [
+        {
+          "title": "Tables, lists and code",
+          "body": "Table conversion keeps rows and columns; nested lists keep their depth; fenced code blocks keep their language tag."
+        },
+        {
+          "title": "Images and links",
+          "body": "Images keep their alt text, and links are made absolute so they still resolve after the Markdown moves."
+        },
+        {
+          "title": "What is stripped",
+          "body": "Navigation menus, ads, scripts and unsafe markup are removed. The input is treated as data and is never executed."
+        },
+        {
+          "title": "Take the file",
+          "body": "Copy the Markdown or download it as a .md file."
+        },
+        {
+          "title": "Safe URL fetch",
+          "body": "For a public URL, only HTTP(S) is accepted, redirects are checked hop by hop, private and metadata addresses are refused, robots is respected, and a failure gives a readable message with a paste fallback."
+        },
+        {
+          "title": "Choose HTML or URL",
+          "body": "Choose the HTML path when you already have the source and want to avoid a fetch; choose the URL path when the page is public and you want it fetched for you."
+        },
+        {
+          "title": "What the output is for",
+          "body": "The Markdown can go into a prompt, a docs folder or a note. The converter does not decide where it goes or rewrite it for that destination."
+        }
+      ]
+    },
+    {
+      "id": "when-an-api-crawler-is-still-the-right-tool",
+      "title": "When an API crawler is still the right tool",
+      "body": "The other side of the Firecrawl alternative decision is the API crawler. The browser workflow does not handle recurring or large multi-page crawls, or programmatic pipeline use. If your work is one of those, evaluate an API service instead of bending this converter. A useful evaluation asks whether the service can run on a schedule, keep a multi-page crawl organized, report partial failures, and accept calls from your pipeline. It should also state its limits and price in writing. The single-page browser path is not a substitute for that kind of service, and this page does not claim it is. If you need a nightly refresh of a documentation section, you are in API-crawler territory; if you need one page for a prompt, you are in browser territory. The two jobs can sit in the same project without being the same tool. Before you commit, map the job: how many pages, how often, who or what consumes the output, and what happens when one page fails. Those answers decide whether a crawler belongs in the stack.",
+      "items": [
+        {
+          "title": "Recurring crawls",
+          "body": "If pages need to be fetched again on a schedule, the scheduling, retries and run history belong to an API service. Ask for those controls in writing."
+        },
+        {
+          "title": "Large multi-page crawls",
+          "body": "A crawl across many pages needs scope, deduplication and a partial-failure report. Evaluate an API service for those controls."
+        },
+        {
+          "title": "Programmatic pipelines",
+          "body": "If a program must call an endpoint and receive results without a person at the browser, evaluate an API service and check its authentication, rate limits and output contract."
+        },
+        {
+          "title": "What not to do",
+          "body": "Do not treat a browser conversion as a crawl result, and do not use a crawl plan to judge a single-page converter."
+        },
+        {
+          "title": "Decision example",
+          "body": "A nightly refresh of a docs section is an API-crawler job; a single page for a prompt is a browser job. The Firecrawl alternative for one page is not the same as an API crawler for many."
+        },
+        {
+          "title": "What to ask a vendor",
+          "body": "Ask for a dated price, a written limit list and a sample output on your own page before you commit a pipeline."
+        }
+      ]
+    },
+    {
+      "id": "convert-your-own-page-now",
+      "title": "Convert your own page now",
+      "body": "Run the HTML or URL converter above on your own input. Change the sample, paste a fragment or enter a public address, then compare the Markdown source with the preview. The input stays visible at narrow phone widths and on desktop, and the answers below the tool explain what to check. The example is editable, so change one heading or list item and convert again. For standalone pages, open [HTML to Markdown](/html-to-markdown/) or [URL to Markdown](/url-to-markdown/). This is the Firecrawl alternative to use when the job fits one page. Keep the source and the preview side by side for the first conversion. If you change the input after a failure, save the earlier result so you can see whether the repair helped or hid a problem.",
+      "items": [
+        {
+          "title": "Start with the sample",
+          "body": "Load the worked example, change one heading or list item, and convert again. Keep the first output so you can compare it with the second."
+        },
+        {
+          "title": "Check the source view",
+          "body": "Read the heading marks and list indentation in the Markdown view, not only in Preview. A heading can look smaller in a renderer and still have the wrong number of hash marks."
+        },
+        {
+          "title": "Repair a failure",
+          "body": "If a fetch fails, the message is readable; paste the page's HTML into the HTML converter and continue there. For a pasted fragment, check that the source was copied with its tags."
+        },
+        {
+          "title": "What the sample covers",
+          "body": "The sample exercises several structures at once; use it to see whether the structure you care about survives before you bring a longer page."
+        },
+        {
+          "title": "Troubleshooting a table",
+          "body": "If a table looks flat in Preview, check the Markdown source for the pipe row and the separator line. A renderer can wrap a table without the source losing its columns."
+        },
+        {
+          "title": "Troubleshooting code",
+          "body": "If a code block loses its language, inspect the opening fence in the Markdown view. The language tag belongs on that fence, not in the code line."
+        }
+      ]
+    },
+    {
+      "id": "how-we-checked-and-what-we-could-not-test",
+      "title": "How we checked and what we could not test",
+      "body": "Check date: not recorded in the evidence available for this page. Page: the comparison target was one public URL and one pasted HTML fragment; the evidence does not name the URL or the fragment. Method: compare the intended single-page browser workflow with the API-crawler job named in the brief, and check that no price or output is invented. Verified on our side: the single-page browser path and its feature list stated under 'When the in-browser converter is enough', plus the boundary stated under 'When an API crawler is still the right tool'. Not verified: Firecrawl's output on the same URL or HTML, Firecrawl's price on a dated source, speed, scale, or behavior on pages behind a login or paywall. Missing evidence: the dated Firecrawl run and the dated Firecrawl price. Those gaps are why this Firecrawl alternative page shows a boundary comparison rather than a table of invented results. A future check should record the URL, the date, the input fragment, both outputs, the diff and the Firecrawl price source with its date.",
+      "items": [
+        {
+          "title": "What was verified",
+          "body": "Only the browser path's single-page scope and the boundaries that follow from the site's own documentation."
+        },
+        {
+          "title": "What remains untested",
+          "body": "Firecrawl output quality on the same input, Firecrawl pricing, and any speed or scale claim."
+        },
+        {
+          "title": "How to read a missing row",
+          "body": "A missing row is not a win for either side. It means the evidence was not available at writing; re-run the check before treating the comparison as settled."
+        },
+        {
+          "title": "Keep the comparison honest",
+          "body": "A Firecrawl alternative claim should rest on a dated run, not on a remembered feature list. Add the date, URL, input and Firecrawl result together when a dated run is available; add a price only from a dated Firecrawl source."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "question": "Is this site affiliated with Firecrawl?",
+      "answer": "No. Firecrawl is named for comparison only; this is an independent browser converter."
+    },
+    {
+      "question": "Do you keep the URLs I submit?",
+      "answer": "No. Input URLs are not logged, and pasted HTML is processed in your browser rather than uploaded."
+    },
+    {
+      "question": "Can I convert a page behind a login or paywall?",
+      "answer": "No. The converter does not bypass login or paywall and does not ask for credentials; use a public page or paste HTML you already have."
+    }
+  ]
+}

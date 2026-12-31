@@ -2,7 +2,7 @@
   "title": "URL to Markdown — Free Web Page Converter | Website to MD",
   "description": "Free URL to Markdown converter. Paste a public link, get clean Markdown with headings, lists, tables and code intact. No sign-up — copy or download the .md.",
   "h1": "URL to Markdown",
-  "heroText": "Paste one public address into URL to Markdown and select Convert this URL. Inspect the output before copying it or downloading a .md file. A server requests the page and your browser converts the HTML it receives. If you already have the markup on your computer, open [HTML to Markdown](/html-to-markdown/) to work from a paste or a local file.",
+  "heroText": "Paste one public address into URL to Markdown and select Convert this URL. Inspect the output before copying it or downloading a .md file. A server requests the page and your browser converts the HTML it receives. If you already have the markup on your computer, open [HTML to Markdown](/html-to-markdown/) to work from a paste or a local file. If you are weighing a hosted crawler API, read the [Firecrawl alternative](/firecrawl-alternative/).",
   "ctas": [
     {
       "label": "Convert a URL to Markdown",

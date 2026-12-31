@@ -8,6 +8,7 @@ import HomePage from "./HomePage";
 import ContactPage from "./ContactPage";
 import CookiesPage from "./CookiesPage";
 import DocsToMarkdownPage from "./DocsToMarkdownPage";
+import FirecrawlAlternativePage from "./FirecrawlAlternativePage";
 import HtmlToMarkdownPage from "./HtmlToMarkdownPage";
 import LlmsTxtGeneratorPage from "./LlmsTxtGeneratorPage";
 import PricingPage from "./PricingPage";
@@ -32,6 +33,7 @@ export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/contact/": ContactPage,
   "/cookies/": CookiesPage,
   "/docs-to-markdown/": DocsToMarkdownPage,
+  "/firecrawl-alternative/": FirecrawlAlternativePage,
   "/html-to-markdown/": HtmlToMarkdownPage,
   "/llms-txt-generator/": LlmsTxtGeneratorPage,
   "/pricing/": PricingPage,

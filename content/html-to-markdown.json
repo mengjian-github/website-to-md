@@ -2,7 +2,7 @@
   "title": "HTML to Markdown — Free, Private, No Sign-Up",
   "description": "Paste HTML or upload a local file and get clean Markdown in your browser. Headings, lists, code and tables preserved. Free, no sign-up, nothing uploaded.",
   "h1": "HTML to Markdown",
-  "heroText": "Convert HTML to Markdown by pasting a fragment or choosing a saved .html file. Use the Markdown view to check the exact text before downloading. Try a short section with a heading, an indented list and a link first. The paste conversion runs in your browser.",
+  "heroText": "Convert HTML to Markdown by pasting a fragment or choosing a saved .html file. Use the Markdown view to check the exact text before downloading. Try a short section with a heading, an indented list and a link first. The paste conversion runs in your browser. Comparing a hosted crawler API? See the [Firecrawl alternative](/firecrawl-alternative/).",
   "ctas": [
     {
       "label": "Convert HTML to Markdown",

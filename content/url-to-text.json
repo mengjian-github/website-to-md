@@ -2,7 +2,7 @@
   "title": "URL to Text — Free Clean Text Extractor | Website to MD",
   "description": "Free URL to Text extractor. Paste a public link and get the page's readable body text — no menus, ads or markup. No sign-up, converted in your browser.",
   "h1": "URL to Text",
-  "heroText": "Use URL to Text to get a reading copy of a public page. Paste one web address into Page address, select Convert this URL and review the words before you copy them or download a .txt file. A server requests the page and your browser extracts the text it receives. You can try the sample without an account.",
+  "heroText": "Use URL to Text to get a reading copy of a public page. Paste one web address into Page address, select Convert this URL and review the words before you copy them or download a .txt file. A server requests the page and your browser extracts the text it receives. You can try the sample without an account. For a hosted crawler API comparison, see the [Firecrawl alternative](/firecrawl-alternative/).",
   "ctas": [
     {
       "label": "Extract text from a URL",

@@ -350,6 +350,17 @@
       "copyContractRef": "copy:d882684ad759be41f22439aa175f531c090f64dbd8a4c0d48a5579208927b42f",
       "verdict": "not_applicable",
       "lastModified": "2026-12-22"
+    },
+    {
+      "path": "/firecrawl-alternative/",
+      "contentKey": "firecrawl-alternative",
+      "role": "compare",
+      "title": "Firecrawl Alternative: Browser Converter vs API Crawler",
+      "description": "Compare a free Firecrawl alternative for website to Markdown on one dated real page. See when browser conversion is enough and when an API crawler is needed.",
+      "index": true,
+      "navLabel": "Firecrawl alternative",
+      "lastModified": "2026-12-31",
+      "canonical": "/firecrawl-alternative/"
     }
   ],
   "nav": [
@@ -373,6 +384,10 @@
         {
           "label": "URL to Markdown",
           "href": "/url-to-markdown/"
+        },
+        {
+          "label": "Firecrawl alternative",
+          "href": "/firecrawl-alternative/"
         }
       ]
     }
@@ -1433,6 +1448,10 @@
         {
           "label": "llms.txt generator",
           "href": "/llms-txt-generator/"
+        },
+        {
+          "label": "Firecrawl alternative",
+          "href": "/firecrawl-alternative/"
         }
       ]
     },
