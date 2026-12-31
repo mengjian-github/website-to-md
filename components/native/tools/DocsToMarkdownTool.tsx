@@ -76,7 +76,7 @@ export function DocsToMarkdownTool({ strings, inputId }: { strings: UiStrings; i
     const bad: string[] = [];
     for (const page of found.pages) {
 
-      const res = await fetchPage(page);
+      const res = found.seed && page === found.pages[0] ? found.seed : await fetchPage(page);
       if (seq !== edit.current) return;
       if (res.ok) {
         const md = htmlToMarkdown(res.html, res.finalUrl || page);
@@ -270,7 +270,7 @@ export function DocsToMarkdownTool({ strings, inputId }: { strings: UiStrings; i
                 {copied ? strings.toolCopiedAction : strings.toolCopyAction}
               </button>
             </div>
-            <p className="meta result-url">{DOCS_PAGE_LIMIT} pages in this free run.</p>
+            <p className="meta result-url">Free runs include up to {DOCS_PAGE_LIMIT} pages.</p>
           </div>
         )}
       </div>

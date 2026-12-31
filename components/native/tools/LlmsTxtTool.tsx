@@ -98,7 +98,7 @@ export function LlmsTxtTool({ strings, inputId }: { strings: UiStrings; inputId:
     const list: Entry[] = [];
     let visited = 0;
     for (const page of found.pages) {
-      const res = await fetchPage(page);
+      const res = found.seed && page === found.pages[0] ? found.seed : await fetchPage(page);
       if (seq !== edit.current) return;
       if (res.ok) {
         const d = describe(res.html, page);

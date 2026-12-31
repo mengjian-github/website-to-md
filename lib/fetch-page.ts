@@ -55,7 +55,7 @@ export function pageDescription(html: string, fallback: string): string {
 }
 
 export type DiscoverResult =
-  | { ok: true; pages: string[]; base: string; capped: boolean }
+  | { ok: true; pages: string[]; base: string; capped: boolean; seed?: Extract<FetchResult, { ok: true }> }
   | { ok: false; kind: "invalid" | "private" | "status" | "network" };
 
 /** Free runs convert up to this many pages in one run. */
@@ -70,20 +70,28 @@ function sameSite(url: string, base: URL): boolean {
   }
 }
 
-function locs(xml: string, base: URL): string[] {
-  const out: string[] = [];
-  const re = /<loc>\s*([^<]+?)\s*<\/loc>/gi;
-  let m: RegExpExecArray | null;
-  while ((m = re.exec(xml)) !== null) {
-    const u = m[1];
-    if (/\.(jpe?g|png|gif|webp|svg|pdf|zip|mp4|mp3|xml|css|js)$/i.test(u)) continue;
-    if (sameSite(u, base)) out.push(u);
+function pageUrl(raw: string, base: URL): string | null {
+  if (!raw.trim()) return null;
+  try {
+    const url = new URL(raw, base);
+    if (!sameSite(url.href, base)) return null;
+    if (/\.(?:jpe?g|png|gif|webp|avif|svg|pdf|zip|mp[34]|css|m?js|xml|ico|woff2?|webmanifest|json|map)\/?$/i.test(url.pathname)) return null;
+    url.hash = "";
+    return url.href;
+  } catch {
+    return null;
   }
-  return out;
 }
 
-/** Discover the documentation pages of a site: a sitemap.xml when the visitor
- * gives one, otherwise the links inside the page they gave. */
+function locs(xml: string): string[] {
+  const doc = new DOMParser().parseFromString(xml, "application/xml");
+  if (doc.documentElement.localName !== "urlset") return [];
+  return Array.from(doc.getElementsByTagNameNS("*", "loc"))
+    .filter((el) => el.parentElement?.localName === "url")
+    .map((el) => el.textContent?.trim() || "");
+}
+
+/** Keep an explicit HTML page first. A sitemap itself is not a page. */
 export async function discoverPages(input: string): Promise<DiscoverResult> {
   let parsed: URL;
   try {
@@ -92,46 +100,43 @@ export async function discoverPages(input: string): Promise<DiscoverResult> {
     return { ok: false, kind: "invalid" };
   }
   if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return { ok: false, kind: "invalid" };
-  const looksLikeSitemap = /sitemap[^/]*\.xml$/i.test(parsed.pathname) || parsed.pathname.endsWith(".xml");
-  const root = looksLikeSitemap ? parsed : parsed;
-  const fetched = await fetchPage(root.href);
+  const fetched = await fetchPage(parsed.href);
   if (!fetched.ok) return fetched;
-  let candidates: string[] = [];
-  if (looksLikeSitemap || /<urlset|<sitemapindex/i.test(fetched.html)) {
-    candidates = locs(fetched.html, parsed);
-  } else {
-    const re = /href=["']([^"'#]+)["']/gi;
-    let m: RegExpExecArray | null;
-    while ((m = re.exec(fetched.html)) !== null) {
-      let abs: string;
-      try {
-        abs = new URL(m[1], fetched.finalUrl).href;
-      } catch {
-        continue;
-      }
-      if (!sameSite(abs, parsed)) continue;
-      if (/\.(jpe?g|png|gif|webp|svg|pdf|zip|mp4|mp3|css|js|xml|ico|woff2?)$/i.test(abs)) continue;
-      if (abs.replace(/\/$/, "") === fetched.finalUrl.replace(/\/$/, "")) continue;
-      candidates.push(abs);
-    }
-    // Not a docs index? Fall back to the site's sitemap.
-    if (candidates.length < 2 && !looksLikeSitemap) {
-      const sm = await fetchPage(new URL("/sitemap.xml", parsed.origin).href);
-      if (sm.ok) candidates = locs(sm.html, parsed);
-    }
-  }
-  const seen = new Set<string>();
+  const base = new URL(fetched.finalUrl, parsed);
   const pages: string[] = [];
+  const seen = new Set<string>();
   let capped = false;
-  for (const c of candidates) {
-    if (pages.length >= DOCS_PAGE_LIMIT) {
-      if (c) capped = true;
-      break;
+  let seed: Extract<FetchResult, { ok: true }> | undefined;
+  function add(href: string) {
+    const canonical = pageUrl(href, base);
+    if (!canonical || !sameSite(canonical, parsed)) return;
+    const normalized = new URL(canonical);
+    const key = normalized.origin + normalized.pathname.replace(/\/$/, "") + normalized.search;
+    if (seen.has(key)) return;
+    if (pages.length === DOCS_PAGE_LIMIT) {
+      capped = true;
+      return;
     }
-    const key = c.replace(/\/$/, "");
-    if (seen.has(key)) continue;
     seen.add(key);
-    pages.push(c);
+    pages.push(canonical);
   }
-  return { ok: true, pages, base: fetched.finalUrl, capped };
+  if (/\.xml$/i.test(base.pathname) || /^\s*(?:<\?xml[^>]*>\s*)?<(?:urlset|sitemapindex)\b/i.test(fetched.html)) {
+    locs(fetched.html).forEach(add);
+  } else {
+    add(base.href);
+    // Reuse the HTML fetched for discovery in this run only.
+    if (pages.length) seed = fetched;
+    // Parse inertly. Metadata links and quoted markup inside scripts are not navigation.
+    const template = document.createElement("template");
+    template.innerHTML = fetched.html;
+    for (const link of Array.from(template.content.querySelectorAll("a[href]"))) {
+      add(link.getAttribute("href") || "");
+      if (capped) break;
+    }
+    if (pages.length < 3) {
+      const sm = await fetchPage(new URL("/sitemap.xml", parsed.origin).href);
+      if (sm.ok) locs(sm.html).forEach(add);
+    }
+  }
+  return { ok: true, pages, base: fetched.finalUrl, capped, seed };
 }

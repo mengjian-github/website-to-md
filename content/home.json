@@ -2,7 +2,7 @@
   "title": "Website to Markdown — Free Converter, No Sign-Up",
   "description": "Convert a web page to Markdown free, no sign-up. Paste HTML or a local file and get clean Markdown in your browser, or fetch a public URL. Keep structure, strip clutter.",
   "h1": "Website to Markdown",
-  "heroText": "Website to MD converts a public web page or pasted HTML into clean Markdown you can read, copy and download as a .md file. The conversion runs in your own browser: paste HTML or drop in a local .html file and nothing is uploaded, or enter a public URL and the page is fetched for you. The page's headings, lists, tables and code come through intact; menus, ads and scripts stay behind. No sign-up, and the core conversion is free.",
+  "heroText": "Convert a website to Markdown from a public address, a saved HTML file or a fragment you paste here. Start with the page that contains the passage you need. Copy the result into your notes or download a .md file to edit. Pasted markup is processed in your browser. The public address option asks a server to fetch a page and can fail even when the same address opens in your browser.",
   "ctas": [
     {
       "label": "Convert to Markdown",
@@ -19,7 +19,7 @@
     {
       "id": "tool",
       "title": "Convert a page to Markdown",
-      "body": "Paste a page's HTML, drop in a local .html file, or start from a public URL, and this Markdown converter hands back the page's structure as clean Markdown, ready to copy or download as a .md file.",
+      "body": "For your first website to Markdown conversion, pick one section you can recognize in the original. A short procedure with a link to the next step makes a useful test. In HTML or file mode, paste the markup for the procedure, leave Markdown selected and choose Convert to Markdown. When the output appears, find the first instruction and the last one. A gap between them can tell you more about a missing section than the total character count can.\n\nIf you only have an address, select Public URL. An address for a search result, a print view and the article it links to can all show different content. Open the exact article before copying its address. For a page you maintain, a small HTML export of the article alone can save you the work of deleting a newsletter invitation or a related story embedded in the middle.",
       "steps": [
         {
           "title": "Give the page",
@@ -27,7 +27,7 @@
         },
         {
           "title": "Read the result",
-          "body": "The Markdown source and a safe preview sit side by side, and the preview never executes the page: scripts in the input stay inert. A plain text mode is there when you want the words without any Markdown syntax."
+          "body": "Select Preview to read the result, then Markdown to see the characters that will go into the file. Look for the indentation under a list item before you copy it. Plain text gives you a separate reading copy."
         },
         {
           "title": "Take the file",
@@ -38,38 +38,38 @@
     {
       "id": "what-is-preserved",
       "title": "What survives the conversion",
-      "body": "The parts of a page that carry meaning are kept as Markdown; everything that exists only to dress the page up is dropped.",
+      "body": "To see what survives a website to Markdown conversion, imagine a workshop page with a heading called Workshop notes. The list has two main jobs, Plan and Publish. Under Plan, a second list gives the editor one job called Proof. A link below the list reads Review draft. The last element is an image with the alternative text Pattern sample.\n\nOn the web page the indentation tells the editor when to proofread. In the downloaded file, the first line begins with a single hash and a space before Workshop notes. Plan and Publish each begin with a dash at the left edge. The line for Proof starts with four spaces before its dash. Those spaces carry a useful instruction. An editor who removes them while cleaning up the text changes which task Proof belongs to.\n\nOpen Preview for a third view of this example. The three entries can appear as peers there, and the heading can look smaller. Switch back to Markdown before changing the list. In this example the saved source still has the child indent and the single hash. Render the file in the editor you plan to use and check whether Proof sits under Plan there.",
       "items": [
         {
           "title": "Headings, lists and code",
-          "body": "Headings keep their levels and nested lists keep their depth. A fenced code block keeps the language written in the page, so a snippet still reads as code, not as a paragraph."
+          "body": "In the source view, count the marks before a heading and the spaces before a child item. For a code example, check the first line after the opening fence and the last one before the closing fence. A comment at the end may explain an otherwise surprising result."
         },
         {
           "title": "Tables and image alt text",
-          "body": "Tables come out as Markdown tables, one row per row of the source, and every image keeps the alt text its author wrote, so a picture still has its description when the file leaves the page."
+          "body": "A simple table with one heading per column translates readily to a text grid. A single heading spanning a pair of columns can become ambiguous. Write a full label for each column before importing it elsewhere. For pictures, compare the description in the file with the original alt text. If the original was empty, you may need to write a description yourself."
         },
         {
-          "title": "Nav, ads and scripts leave",
-          "body": "Menus, sidebars, advertising and trackers are removed before anything reaches the result, and unsafe markup is dropped rather than executed."
+          "title": "Spot stray page furniture",
+          "body": "A menu inside the article can slip through cleanup. Search for the label of a navigation link you saw at the top of the page. If the first paragraph begins with a string of section names, check where the actual article starts before trimming the export."
         },
         {
           "title": "Batch conversion for a whole docs site",
-          "body": "Point the crawler at a directory or a sitemap.xml and it converts every page on one origin, deduplicates repeats and collects the results as a ZIP or one combined Markdown file with a source index and a report of any page that failed."
+          "body": "For a longer migration, [Docs to Markdown](/docs-to-markdown/) is the place to review options for a collection. Begin with a list of page addresses and keep track of any that redirect to the same article. Open at least one page from each layout, including an index, a guide and a reference page. An index may consist largely of links that look like navigation."
         }
       ]
     },
     {
       "id": "examples",
       "title": "What the Markdown looks like",
-      "body": "A converted page reads like something you would have written by hand. The table format follows [GitHub Flavored Markdown](https://github.github.com/gfm/) and the rest stays inside the [CommonMark spec](https://spec.commonmark.org/0.31.2/), so the file opens correctly in any Markdown editor.",
+      "body": "The website to Markdown example above also gives you a way to check paths. Suppose the HTML declares https://example.org/manual/chapter/ as its base. Review draft points to ../draft/ and the image source is ./panel.png. Read each address from that starting folder. The two dots move up to manual before entering draft. The single dot keeps the image in chapter.\n\nIn the Markdown output, find Review draft between square brackets. The address in parentheses should end in /manual/draft/. Look for an exclamation mark before the brackets holding Pattern sample. The image address should end in /manual/chapter/panel.png. Both should start with https://example.org/ in this exercise. These example paths illustrate the calculation. They do not supply a picture or a real draft.\n\nA website to Markdown export can preserve an image reference while the picture itself remains on the original server. To keep an offline copy, save the images you have permission to use and update their paths in your own file. Open the finished document offline to check which resources still need a connection. The [GitHub Flavored Markdown reference](https://github.github.com/gfm/) covers table syntax and [CommonMark](https://spec.commonmark.org/0.31.2/) describes links and lists.",
       "items": [
         {
           "title": "Plain text when you want prose",
-          "body": "Text mode keeps the words and drops the Markdown syntax, which is what a reading tool, a search index or a word count needs. [URL to text](/url-to-text/) does the same job starting from a public page."
+          "body": "Switch to Plain text and convert the same workshop fragment again. The result contains Workshop notes, Plan, Proof, Publish and Review draft in reading order. It loses the nesting, the destination and the image description. Keep the Markdown file if anyone will need those details. [URL to Text](/url-to-text/) accepts a public address for a reading copy."
         },
         {
           "title": "Links that still work elsewhere",
-          "body": "Relative links are resolved against the address of the source page before the Markdown is written, so the file keeps pointing at the right places after you paste it somewhere else."
+          "body": "Try moving the file to a different folder and opening it there. If a link now opens a local path, go back to the original page, copy its full destination and repair that link in your editor. Compare two links that share the same label. A page may use Review draft twice for different versions of a document."
         }
       ],
       "table": {
@@ -190,7 +190,7 @@
     {
       "id": "what-people-use-it-for",
       "title": "What people convert pages for",
-      "body": "Most visitors arrive with one of these jobs: feeding a page to a model, keeping a source, moving documentation, or preparing a site for models. Each one leaves with a file it can use.",
+      "body": "When moving a help article from a website to Markdown, keep a short editorial record beside the file. Write down the original address, the date you opened it, the product version and a phrase from the final instruction. A later editor can search for that phrase to tell whether the source has changed. A release note that says to restart a service can be dangerous to reuse if the next line limits that advice to a particular release.\n\nFor a team handbook, try the converted procedure on a blank page in your documentation editor. Ask someone who has never used the original page to find the link for the next step. If they have to choose between three links called here, give each a meaningful label in the edited copy. Keep a separate copy of the untouched export so you can trace those edits.",
       "items": [
         {
           "title": "Context for a coding assistant",
@@ -213,7 +213,7 @@
     {
       "id": "why-markdown",
       "title": "Why Markdown",
-      "body": "Markdown is the meeting point between a web page and everything you want to do with it: structure kept in plain text that people, editors and language models all read natively.",
+      "body": "When you repeat a website to Markdown conversion after a revision, save both files and compare the lines around a changed passage. A difference in a link destination may matter more than a paragraph of new introductory text. An address can change from a public manual to a draft while the visible link label stays the same. In a text comparison the destinations sit beside their labels, which makes that change easier to spot.\n\nKeep a screenshot too if the page depends on layout. On a size chart, the position of an illustration can tell you where to measure. A text file preserves a written definition of waist or sleeve length, but the line drawn on the illustration may be the only precise guide to its endpoints.",
       "items": [
         {
           "title": "Readable by people and models",
@@ -232,7 +232,7 @@
     {
       "id": "privacy-and-limits",
       "title": "Private by default, public only by request",
-      "body": "A pasted page or a local file is converted on your own device and is never uploaded; a URL is fetched for you, and only after the address passes a safety check.",
+      "body": "If a website to Markdown request brings back only a page title and a loading message, search the HTML you supplied for one distinctive sentence from the missing passage. A site may load that passage after you expand a panel or choose a language. The converter can only work with text present in its input. For a page you are allowed to reuse, export the article from its editor and confirm the sentence appears in that export. Try [the HTML conversion tool](/html-to-markdown/) with that fragment.\n\nKeep private material out of the public address field. Check copied links for account identifiers or temporary access codes. For a local document, remove sensitive comments and review embedded image addresses before opening a rendered preview. Displaying a remote picture can require a connection to its host.",
       "items": [
         {
           "title": "Public addresses only",
@@ -243,8 +243,8 @@
           "body": "Fetches honor robots.txt and are limited in time and in bytes, so the tool reads pages the way a considerate visitor would and stops rather than hanging on a page that never ends."
         },
         {
-          "title": "Nothing you convert is recorded",
-          "body": "Inputs are not logged or tracked, so a sensitive URL does not end up in this site's records. What you convert is your business."
+          "title": "Check what a link reveals",
+          "body": "A shared address can include a long query string after a question mark. If you cannot tell what it contains, ask the publisher for a public link or use a copy you are allowed to edit locally. Do the same check for links embedded in the finished document before sharing it."
         },
         {
           "title": "Paid only where the work is real",

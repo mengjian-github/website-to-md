@@ -2,7 +2,7 @@
   "title": "URL to Markdown — Free Web Page Converter | Website to MD",
   "description": "Free URL to Markdown converter. Paste a public link, get clean Markdown with headings, lists, tables and code intact. No sign-up — copy or download the .md.",
   "h1": "URL to Markdown",
-  "heroText": "This free URL to Markdown converter turns any public web address into clean Markdown that keeps the page's structure — the headings, lists, tables and code samples all survive the trip. The conversion runs in your browser, costs nothing and needs no sign-up, and the result is yours to copy or keep.",
+  "heroText": "Paste one public address into URL to Markdown and select Convert this URL. Inspect the output before copying it or downloading a .md file. A server requests the page and your browser converts the HTML it receives. If you already have the markup on your computer, open [HTML to Markdown](/html-to-markdown/) to work from a paste or a local file.",
   "ctas": [
     {
       "label": "Convert a URL to Markdown",
@@ -18,13 +18,13 @@
   "sections": [
     {
       "id": "tool",
-      "title": "Convert a URL to Markdown",
-      "body": "Enter one public web address above. The page is fetched through a checked connection and converted in your browser, and the Markdown it returns is ready to copy or download .md straight away."
+      "title": "Convert one public article",
+      "body": "For a first URL to Markdown conversion, open an article that has a clear title, two or three sections and a link in the body. Copy its complete web address from the browser. A link to a search results page can include the title of the article without pointing to the article itself. Check that you can see the opening paragraph at the address you are about to paste.\n\nSelect Page address, paste the link and press Convert this URL. A successful result gives you a Markdown panel. Find the title, a distinctive phrase from the middle and the last line of the article. If you only need a short passage, copy it after checking the paragraph on either side. For a whole document, choose Download .md and open the file in a text editor.\n\nHere is an example with an address you can recognise. We entered https://sentencerewriter.org/guide/ in URL to Markdown. The download was named sentencerewriter.org-guide.md. On both a narrow screen and a desktop the file matched the panel and contained 11,797 characters. The first line read Skip to content. A linked logo followed. The article heading appeared below those two lines with a single hash in front of it.\n\nA first line that looks like navigation can survive conversion. Search for the main heading before deciding whether the page is empty or whether the wrong article was fetched. In the guide example, the heading begins How the sentence rewriter works. We checked the heading and followed the support link in the text, then kept a clean reading copy beginning at the heading. Save the original export too if you need to retrace the edit.\n\nThe number of characters in a live article can change after publication. For your own test, compare the panel and the file from the same run. A small count difference between two visits may reflect an update to the page. A missing paragraph in a file downloaded from the result you are still looking at calls for a closer comparison."
     },
     {
       "id": "what-happens-on-fetch",
-      "title": "What happens when a URL is fetched",
-      "body": "Every address goes through the same guarded path before any HTML reaches your browser. The checks run in order, and a page that fails one stops there.",
+      "title": "Know which version of a page you received",
+      "body": "A URL to Markdown request begins with the public address you supply. What you see in an existing browser tab can depend on a saved language choice, an account or an action you took earlier. A public request may receive the default edition instead. Look for an edition number in the article and compare a distinctive heading with the one in your browser.\n\nConsider a help page that offers separate instructions for the desktop and mobile applications. Selecting a tab may change the instructions without changing the address. If both versions appear in the export, keep the heading that tells the reader which one to use. If the version you need is missing, look for an individual link to that section or ask the publisher for an export of the correct edition.\n\nA link with a hash at the end often takes a browser to one spot in a long article. You may receive the entire article in the download. Search for the section heading and copy the text down to the next heading of equal importance. Check the introduction for any prerequisites you would lose by quoting only that part.\n\nFor a page you maintain, keep a note of the date, the requested address and one line specific to the edition you expected. A later editor can use those three details to distinguish changes in the original article from differences introduced during conversion. Keep private details and temporary access links out of the address field.",
       "steps": [
         {
           "title": "The address is checked",
@@ -46,8 +46,8 @@
     },
     {
       "id": "failure-and-fallback",
-      "title": "When a fetch fails",
-      "body": "A failed fetch says why, in plain words: the site refused the request, its robots rules disallow it, the address pointed somewhere private, or it took too long to answer.",
+      "title": "Recover a missing page or a short result",
+      "body": "If URL to Markdown cannot fetch a page, first check whether the address opens to a public article in a fresh browser window. A publisher can allow a person to read the page while declining automated requests. A short error message may cover several causes. Check for a spelling mistake, a missing path or a link that has moved before you try a different input.\n\nUse Try a sample to put a known public address in the form, then select Convert this URL. If the sample works, go back to your original source. A successful sample tells you that you can reach the converter and use the form. It cannot establish that a different host accepts the same request.\n\nA short result needs a different check. Look for a distinctive sentence in the HTML that the page first delivers. If the sentence appears only after you choose a topic, expand an answer or scroll to a later section, it may be added by a script. A browser can display that extra text while the converter sees a much smaller document. For a page you are allowed to reuse, obtain a copy that includes the final article text.\n\nIf you own the source, isolate one small section with its heading, a paragraph and a link. Run it through the local converter. When the short version works, add back the next section and look for the point where a table or list becomes difficult to read. You can often repair the structure of a small fragment without having to edit a complete saved web page.\n\nTo convert an account document, use an export provided by the publisher where permitted. Avoid putting access tokens, passwords or session links into a public fetch request. For a local export, review the file and any external image addresses before displaying a rendered copy.",
       "items": [
         {
           "title": "Paste the source instead",
@@ -55,14 +55,14 @@
         },
         {
           "title": "Save the file locally",
-          "body": "Browsers can save any page you can see as an .html file, and that file converts locally with the same tool."
+          "body": "If the publisher offers an HTML export, save the file and look for one complete sentence from the article before opening it in the converter. A file containing only a loading screen will still be missing the article."
         }
       ]
     },
     {
       "id": "what-you-get-back",
-      "title": "What the Markdown keeps",
-      "body": "An article with a heading hierarchy, a two-level list, a data table and a code sample comes through as real Markdown, not flattened text.",
+      "title": "Read the Markdown before editing it",
+      "body": "A useful URL to Markdown check starts with a few characters that would be invisible in a rendered document. Count the hashes before the main title and one subsection. Inspect the spaces before a child list item. Look for the destination just after a link label. Those details affect how an editor will present the file once you move it.\n\nFor a controlled example, we used a small document with a heading called Workshop notes. Its first list item was Plan. A second list inside that item held Proof. The next main item was Publish. We pasted the document into [HTML to Markdown](/html-to-markdown/) to test the conversion independently of a public fetch. The downloaded file put four spaces before the dash for Proof. In a separate Markdown reader that placed Proof under Plan. The built in preview showed the items at the same level, so the downloaded source was the useful way to resolve the difference.\n\nThe document also contained a link labeled Review draft and an image described as Pattern sample. With a base address of https://example.org/manual/chapter/, the link ../draft/ resolved to the draft folder directly under manual. The image ./panel.png stayed in the chapter folder. The file included the image description in square brackets and the image address in parentheses. These example addresses illustrate the path calculation.\n\nAfter a URL to Markdown export of a real page, choose a link that goes to a different folder and compare it with the original destination. An image can be referenced correctly in a file yet fail to appear when you are offline. The downloaded text contains the address of the picture. If your project needs an offline copy, make separate arrangements for images that you are allowed to keep.\n\nFor a table, find one distinctive row in the original document. Check a value near the left edge and a value near the right. A merged heading can make the meaning of a column hard to infer from a text grid. Keep a reference copy of the original layout when the position of a label changes how a reader should interpret a number.",
       "items": [
         {
           "title": "Headings keep their level",
@@ -82,37 +82,37 @@
         },
         {
           "title": "Links and images stay traceable",
-          "body": "Every link is absolute, image alt text is preserved, and the source URL is recorded at the top of the file."
+          "body": "Compare the link label with its destination in the file. Check the alt text and address of an image separately. A working address depends on the base information in the source page and the availability of the original resource."
         }
       ]
     },
     {
       "id": "more-than-one-page",
-      "title": "More than one page",
-      "body": "For a whole documentation site, the [Docs to Markdown](/docs-to-markdown/) crawler converts a batch of pages into one ZIP with a source index. If you publish docs for AI tools, the [llms.txt generator](/llms-txt-generator/) builds the index file those tools look for. Larger or recurring crawl jobs are the [Pro plan](/pricing/)."
+      "title": "Choose one article or a collection",
+      "body": "Use URL to Markdown when the particular address matters. A directory tool can discover related pages without including the one you started from. We tried the same public guide in [Docs to Markdown](/docs-to-markdown/). The ZIP contained seven individual entries and a combined file. The list included the home page and a support page but omitted the guide. The direct conversion above returned the guide itself.\n\nThat difference suggests a practical workflow for a small handbook. Make a list of the essential articles. Convert a public directory, then compare its individual files with your list. Use URL to Markdown for any missing chapter. Keep a record of the address behind each file. A name such as index.md can refer to a home page, a section introduction or the index to a completely different edition.\n\nIf you want an overview that points readers back to the originals, the [llms.txt generator](/llms-txt-generator/) produces a list of links to review. For a quotation or a listening copy where you can do without link destinations, use [URL to Text](/url-to-text/). In our public guide test the plain text version contained 11,401 characters. The Markdown result had additional characters for headings, links and other formatting. The difference in length alone cannot tell you whether a paragraph is missing."
     },
     {
       "id": "convert-a-url-now",
-      "title": "Convert a URL now",
-      "body": "One address is all it takes — paste it above and the Markdown is yours."
+      "title": "Save a copy you can recognise later",
+      "body": "Before leaving the page, reopen the download and find your three reference points. Check the heading, the phrase from the middle and the last line. Give the file a name that includes the subject and the version or date if you expect to compare it with another edition. Keep your unedited URL to Markdown download in one folder and your reading copy in another.\n\nFor the next article, return to Page address above and replace the previous address. Check the new title before downloading. Two pages on the same host can have similar filenames. If you plan to combine them, keep the heading for each chapter and add a short source note so that a future reader can return to the correct public page."
     }
   ],
   "faq": [
     {
-      "question": "Why does a converted page sometimes come back almost empty?",
-      "answer": "Some sites build their content with JavaScript after the page loads, so the HTML the server returns holds little text. Open the page in your browser, save it once it has loaded, and convert that file with the HTML to Markdown converter instead."
+      "question": "Why does a page sometimes look empty?",
+      "answer": "The publisher may add the text after the initial page loads. For material you can reuse, check an exported HTML file for the missing sentence before using the local converter."
     },
     {
-      "question": "Can I convert a page that sits behind a login?",
-      "answer": "No. The fetcher never signs in and never works around access controls, so members-only pages are out of reach by design. If you can see the page yourself, save it as an .html file and convert that local copy instead."
+      "question": "Can I use a private address?",
+      "answer": "Use a public article. If you have permission to export a private page, use [HTML to Markdown](/html-to-markdown/) with the local file."
     },
     {
-      "question": "Do you keep the addresses I convert?",
-      "answer": "No. The addresses you convert are not logged or tracked, and a converted file leaves the server with the response. The [privacy policy](/privacy/) states this in full."
+      "question": "Will the downloaded file contain the original address?",
+      "answer": "Record the source address yourself. It may appear in a link or the filename, but the first line can be a navigation label or part of the page."
     },
     {
-      "question": "When should I use URL to Text instead?",
-      "answer": "When you want the words without the syntax. The [URL to Text](/url-to-text/) extractor returns the same page as plain readable text — no heading marks, tables or link formatting — which suits quoting, notes and reading."
+      "question": "When should I use URL to Text?",
+      "answer": "Use [URL to Text](/url-to-text/) for a reading copy where plain words are sufficient. Keep the Markdown version if you need heading levels, nested lists or link destinations."
     }
   ],
   "schema": {

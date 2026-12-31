@@ -2,7 +2,7 @@
   "title": "URL to Text — Free Clean Text Extractor | Website to MD",
   "description": "Free URL to Text extractor. Paste a public link and get the page's readable body text — no menus, ads or markup. No sign-up, converted in your browser.",
   "h1": "URL to Text",
-  "heroText": "Paste a public web address and this free URL to Text extractor returns the page's readable body text — the words you came for, without menus, ads, sidebars or a trace of markup. The fetch is checked hop by hop, the cleaning happens in your browser, and the result is ready to copy. No sign-up, no count.",
+  "heroText": "Use URL to Text to get a reading copy of a public page. Paste one web address into Page address, select Convert this URL and review the words before you copy them or download a .txt file. A server requests the page and your browser extracts the text it receives. You can try the sample without an account.",
   "ctas": [
     {
       "label": "Extract text from a URL",
@@ -19,7 +19,7 @@
     {
       "id": "tool",
       "title": "Extract text from a URL",
-      "body": "Enter one public address above and take the words.",
+      "body": "Start with Try a sample. It fills the address field with https://example.com/. Press Convert this URL and wait for the Plain text panel. In a sample run, the panel showed 156 characters and 25 words. The downloaded file was named example.com-index.txt. Open it in a plain text editor and compare the last few words with the end of the panel. The sample site may change, so matching the two copies matters more than reproducing a particular count.\n\nNow try URL to Text with a public article you know well. Before you paste its address, pick a distinctive phrase near the beginning and a second one near the end. Include a term from a caption or a short list if either matters to your work. Search for all three after downloading. A page with a complete introduction and a missing conclusion can still produce an impressive word count.\n\nIf you see a message that the page could not be fetched, check the spelling and open the public article in a fresh browser window. A site can allow you to read an article and decline a request from a fetch service. Even another public guide on this site has returned that message in a test. Try the sample once to separate a problem with the particular address from a problem using the form. If the sample succeeds, save your original link and use an authorized local copy of the article when available.",
       "steps": [
         {
           "title": "Paste the address",
@@ -38,23 +38,23 @@
     {
       "id": "clean-text-mode",
       "title": "What clean text mode does",
-      "body": "A web page carries far more than its article: navigation, footers, cookie banners, ads and the markup that ties them together. Clean text mode keeps the reading and drops the rest, and the table below shows exactly what that means.",
+      "body": "URL to Text is designed to isolate the reading material in a page. The table below describes the intended treatment of common elements. A publisher may put a subscription invitation in the same container as the article. That invitation can survive in the result. A useful note in a sidebar can disappear along with the navigation. Compare the words around any place where the subject suddenly changes.\n\nOne useful comparison is a list of instructions followed by a warning. Read the warning on the original page and see whether it applies to the entire list or to one step. In the extracted copy it may sit on its own line without the surrounding box, bold label or indentation. If you are turning the passage into a checklist, record the scope of the warning in your own notes. Leave quoted material as the publisher wrote it.\n\nA second check helps when a web page includes a diagram. Find the sentence that refers to the figure and read the next one. If it says to choose the highlighted route, the instructions now depend on something outside the text. Keep a link to the original figure with your notes. For an article you wrote yourself, add a short written explanation to the source and then check that the explanation appears in the new download. This also gives anyone reading the article without the picture enough context to follow the argument.",
       "items": [
         {
           "title": "No Markdown syntax",
-          "body": "Headings become plain lines, links lose their brackets, and no table pipes or list markers survive to be cleaned up by hand."
+          "body": "Look at a sentence containing a link. If the page says Read the application rules and the final two words form a link, URL to Text can keep the instruction while losing the address behind those words. You may still see a web address if the writer typed it out in the article. For a directory of resources, keep a copy of the original destinations. The [URL to Markdown converter](/url-to-markdown/) is a better fit when you need to follow those links later."
         },
         {
           "title": "Paragraph flow preserved",
-          "body": "Sentences stay in the page's original order, so a quoted passage keeps the context it was written in."
+          "body": "To see what happens to a nested instruction, use the [HTML converter](/html-to-markdown/) with your own small document. Give it the heading Workshop notes, a list containing Plan and Publish, a child item Proof under Plan, a link labeled Review draft and a picture with the alternative text Pattern sample. Select Plain text and convert. The saved text reads Workshop notes, Plan, Proof, Publish and Review draft in separate blocks. It has no indentation to tell you that Proof belongs under Plan. The picture description and the link address are missing too. Keep the structured source for any task where that relationship matters."
         },
         {
           "title": "The same checked fetch",
-          "body": "Every address passes the redirect, robots and private-address checks described on the [URL to Markdown](/url-to-markdown/) page."
+          "body": "A URL to Text request starts with the public address. An article displayed after signing in, picking an account or opening a private workspace depends on information the form cannot supply. Avoid session links and download addresses containing temporary keys. If you maintain a help center, use the public article link that a new visitor can open. Check that the selected language and product edition appear in the resulting text. Those choices may have been stored in your own browser."
         },
         {
           "title": "Ready for anywhere",
-          "body": "Plain text pastes cleanly into email, notes, chat and any summarizer without dragging hidden formatting along with it."
+          "body": "Save the text before moving on to a different address. For a long article, open the file in an editor where you can turn line wrapping on and off. A line that breaks at the edge of a phone screen may be a single continuous paragraph. If you need one sentence per line for editing, make a working copy first. Keep the downloaded file untouched so you can check punctuation after splitting paragraphs."
         }
       ],
       "table": {
@@ -118,30 +118,46 @@
     {
       "id": "what-people-extract",
       "title": "What people use it for",
-      "body": "Clean text earns its keep anywhere formatting gets in the way.",
+      "body": "Decide what you need to do with the text before cleaning it up. A searchable research file benefits from extra context. An email often needs just one instruction and a source link. A quotation needs the exact wording and clear attribution. The following checks can save a trip back to the original page when the text is already in another application.",
       "items": [
         {
           "title": "Research notes",
-          "body": "Pull the substance of an article into a notes file without fighting its layout."
+          "body": "Suppose you are comparing application dates for two courses. Use URL to Text on each public course description and name the downloads after the courses. Search each file for the month, then read the paragraph before and after the date. One date might refer to early registration and the other to payment. In your notes, put the event, the date, the year and the source link together. Check any time zone in the original layout. A separate column heading may qualify every time on the page."
         },
         {
           "title": "Quoting and citations",
-          "body": "Copy an exact passage into a document or email with no stray markup."
+          "body": "When quoting an interview, search for a few uncommon words from the middle of the answer. Check the speaker label in the original and read the question that introduced the answer. A new speaker might have been distinguished only by a bold name or a change of column. Compare the punctuation, accents and paragraph ending before you quote. Keep a citation with the author, publisher, date and original address. The text file alone may contain none of those details."
         },
         {
-          "title": "Feeding AI tools",
-          "body": "Plain text is the cheapest input for a summarizer or chat model — no tokens spent on navigation."
+          "title": "Preparing a summary",
+          "body": "For a short briefing, divide the URL to Text download at real changes of subject. Keep a claim beside the sentence explaining its limits. If you ask a summarizer to compare two passages, label each excerpt with the source and instruct it to identify the supporting sentence for each conclusion. Read those sentences yourself before circulating the summary. Watch for duplicated pull quotes, which can make a point seem more prominent than it was in the article. Only share material you are allowed to send to the service."
         },
         {
           "title": "Reading comfortably",
-          "body": "A long page becomes a clean read you can paste into any reader."
+          "body": "For listening, copy one short passage into your preferred reader and play it at your usual pace. Pay attention to abbreviations, prices and pauses between paragraphs. A column of figures read aloud without its headings can sound like a sequence of unrelated numbers. In a private listening copy you can add a short spoken introduction to each group. Keep the original nearby for diagrams, equations and examples that rely on spacing."
+        },
+        {
+          "title": "Checking a revised article",
+          "body": "Save the first URL to Text file with the date you read the page. On a later visit, save a second file and compare the same passage in both. Begin at a sentence shared by both versions. Look for a changed number, a missing condition or a different spelling of a name. Before reporting a deletion, open the original page and check whether the publisher moved the passage into a tab or a linked appendix. A change in extraction can look exactly like an editorial change."
+        },
+        {
+          "title": "Moving a help answer into an email",
+          "body": "Choose a public help article that answers one question. Find the first action a reader can take without scrolling back to an earlier section. Copy the instruction and any prerequisite, then add the public article link so the recipient can see the screenshots. Check phrases such as the button below and the option in green. Replace them in your own explanation with the actual button name after looking at the page. A plain message has neither the position nor the color to guide the reader."
+        },
+        {
+          "title": "Finding a passage in two languages",
+          "body": "When working with a bilingual publication, open the version in the language you need before copying its link. Record the first sentence in that language and a name with an accent if one appears. Compare both with the downloaded copy. Some language selectors change the words on screen while leaving the address unchanged. If you get the default language, look for a separate edition linked by the publisher. Keep the edition and publication date in the file name. Two translations of the same document may have been updated on different days."
+        },
+        {
+          "title": "Checking numbers before copying a table",
+          "body": "Imagine an event schedule with a room in the first column, a start time in the second and a speaker in the third. Find a speaker who appears twice. See whether you can identify the correct room and time for each appearance from the text alone. If either answer depends on guessing where a row ends, return to the original table. For a spreadsheet, use a data export from the publisher where available. A sequence of words with spaces between them gives no reliable way to distinguish a two word room name from the beginning of the next field."
         }
       ]
     },
     {
       "id": "get-clean-text-now",
       "title": "Get clean text now",
-      "body": "Paste an address above and take the words — or switch to the [Website to Markdown](/) converter when you need the structure kept."
+      "body": "For a final URL to Text check, open the saved file outside the browser. Search for the two phrases you chose before converting. If only the first appears, look for a link to the next page or a control that reveals more of the article. An address for page one may contain only the opening paragraphs. If the publisher supplies a public single page edition, use that address and compare the end of the article again.\n\nA blank result or a few words from a loading screen calls for a different approach. A script may add the main text after the initial page arrives. For content you control, export the article from the publishing system and open the export in a text editor. Search for the missing phrase before you convert it locally. A saved HTML file containing only the same loading screen will leave you with the same gap.\n\nReturn to the address field above for another public page. If you need a reference copy for future editing, [Website to Markdown](/) accepts pasted markup as well as public addresses. Keep the source alongside either download when you need to verify a link, inspect an illustration or reconstruct the order of a complex table."
     }
   ],
   "faq": [
@@ -151,11 +167,11 @@
     },
     {
       "question": "Can I turn pasted HTML into text?",
-      "answer": "Yes. The same page accepts pasted HTML, so content you already have — a saved page, an email template, a CMS export — converts without any fetch. Structure is stripped the same way, entirely in your browser."
+      "answer": "This page takes a public web address. For HTML you already have, use [HTML to Markdown](/html-to-markdown/), choose HTML or file, select Plain text and run the conversion."
     },
     {
       "question": "Why is the result shorter than the page I saw?",
-      "answer": "That is the cleaning working: navigation, ads, related-article blocks and footers are removed on purpose. If a page looks too short, it may build its content with JavaScript after loading — save the loaded page and paste its HTML instead."
+      "answer": "Menus and related links can disappear during extraction. Part of the article can also be missing if the site loads it later or puts it on another page. Compare the last paragraph with the source and check any important captions before you use the file."
     },
     {
       "question": "Does it work on pages behind a login?",

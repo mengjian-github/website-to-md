@@ -42,7 +42,7 @@
       ],
       "copyContractRef": "copy:99759791f7d1b44edbc9183949cf35f57afc6c3749203b53c0037b43147cb5ae",
       "verdict": "not_applicable",
-      "lastModified": "2026-12-22"
+      "lastModified": "2026-12-30"
     },
     {
       "path": "/html-to-markdown/",
@@ -70,7 +70,7 @@
       ],
       "copyContractRef": "copy:0d074e7337b86f185938d279b9acdc7dc882b2d09da5093bcb23b5682857bb74",
       "verdict": "not_applicable",
-      "lastModified": "2026-12-22"
+      "lastModified": "2026-12-30"
     },
     {
       "path": "/pricing/",
@@ -127,7 +127,7 @@
       ],
       "copyContractRef": "copy:f44d027e8c85f2b858ef9a5a7dcafb0e1b2a75a3e7fee5deea01c3403312ab51",
       "verdict": "not_applicable",
-      "lastModified": "2026-12-22"
+      "lastModified": "2026-12-30"
     },
     {
       "path": "/url-to-text/",
@@ -155,7 +155,7 @@
       ],
       "copyContractRef": "copy:34c1d46be2da974715dd4054e3287b0e61af410ad24dc7981779a2650fb72cfd",
       "verdict": "not_applicable",
-      "lastModified": "2026-12-22"
+      "lastModified": "2026-12-30"
     },
     {
       "path": "/docs-to-markdown/",
@@ -183,7 +183,7 @@
       ],
       "copyContractRef": "copy:0aaab7638afcdd0123758aa4c26eb6807d080b87da959065b51c5d0edc76d473",
       "verdict": "not_applicable",
-      "lastModified": "2026-12-22"
+      "lastModified": "2026-12-31"
     },
     {
       "path": "/llms-txt-generator/",
@@ -211,7 +211,7 @@
       ],
       "copyContractRef": "copy:16fe7c75ae0acd58c72c0eeb16b53be36b05897a2480acc4377e278fab16f275",
       "verdict": "not_applicable",
-      "lastModified": "2026-12-22"
+      "lastModified": "2026-12-31"
     },
     {
       "path": "/contact/",

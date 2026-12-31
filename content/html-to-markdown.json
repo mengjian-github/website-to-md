@@ -2,7 +2,7 @@
   "title": "HTML to Markdown — Free, Private, No Sign-Up",
   "description": "Paste HTML or upload a local file and get clean Markdown in your browser. Headings, lists, code and tables preserved. Free, no sign-up, nothing uploaded.",
   "h1": "HTML to Markdown",
-  "heroText": "Paste HTML from any page or drop a local .html file and get clean Markdown in seconds — headings, nested lists, fenced code blocks and tables come through intact. The conversion runs entirely on your device: no sign up, no upload, and free use has no daily count.",
+  "heroText": "Convert HTML to Markdown by pasting a fragment or choosing a saved .html file. Use the Markdown view to check the exact text before downloading. Try a short section with a heading, an indented list and a link first. The paste conversion runs in your browser.",
   "ctas": [
     {
       "label": "Convert HTML to Markdown",
@@ -14,7 +14,7 @@
     {
       "id": "how-paste-works",
       "title": "How it works",
-      "body": "Four steps, and none of them needs an account. Everything from the second step onward happens in your browser, so the page keeps working offline once it has loaded, and a conversion takes well under a second on a document the size of a typical article. The tool reads the HTML you give it as data and writes Markdown out of it — there is no server in the loop and no queue to wait in.",
+      "body": "For a first HTML to Markdown test, paste a fragment you can check by eye. Try a heading called Workshop notes above a list containing Plan and Publish. Put Proof in a second list inside the Plan item. Close that inner list before closing Plan. Add an anchor called Review draft and a picture with the alt text Pattern sample. This gives you one test for order, one for depth and two for addresses.",
       "steps": [
         {
           "title": "Copy the page's HTML",
@@ -26,7 +26,7 @@
         },
         {
           "title": "Review the result",
-          "body": "Read the Markdown on one side and the rendered preview on the other. Anything the page carried oddly — a broken table, a missing heading — shows up here before you commit."
+          "body": "Switch between Preview and Markdown. Read through the text once in Preview, then check heading marks and list indentation in the source. A visual difference in Preview can disappear when you open the saved file in another renderer."
         },
         {
           "title": "Copy or download",
@@ -37,7 +37,7 @@
     {
       "id": "fidelity-details",
       "title": "What your HTML keeps",
-      "body": "A good conversion is judged by what it keeps and what it removes. This one keeps the document structure and throws away everything that is not the document. The example below is a small real snippet — the kind of fragment you get when you copy an article body out of a page's source — next to the exact Markdown the tool returns for it.",
+      "body": "Read an HTML to Markdown result from the outside in. Start with the heading and count its hash marks. Find the opening list item, then look for the first indented line beneath it. In the workshop example, Proof begins four spaces farther in than Plan. Publish starts back at the left margin. In Preview all three can look equally important. Save the .md and check its spaces before deciding that the list needs repair. The larger example below adds emphasis, a table and a code block.",
       "items": [
         {
           "title": "Kept",
@@ -65,7 +65,7 @@
     {
       "id": "ai-pipelines",
       "title": "Built for research and AI work",
-      "body": "Most people who arrive here are feeding pages to something else: a retrieval pipeline, a model context window, a documentation dump. Markdown is the format those tools want, and clean input is what keeps the output honest.",
+      "body": "Before sending HTML to Markdown output to a search index, choose two related paragraphs with distinct headings. Search for a sentence in the second one. If the search result includes the wrong section title, check whether the importer split a heading from its paragraph. A small document with two similar sections is much easier to diagnose than a folder of unrelated pages.",
       "items": [
         {
           "title": "Less noise, fewer wasted tokens",
@@ -110,12 +110,12 @@
     {
       "id": "get-clean-text",
       "title": "When you want text, not Markdown",
-      "body": "Sometimes the job is not a format change at all — you just want the readable body text without any syntax. The [URL to Text extractor](/url-to-text/) runs the same stripping pass and returns plain text instead."
+      "body": "After converting HTML to Markdown, you may want a shorter reading copy. Keep the original download, select Plain text, then choose Convert to plain text. The workshop input gives five blocks ending in Review draft. The address and image description disappear. In this mode the download control can still say .md, so look for converted.txt in your downloads. For an address alone, open [URL to Text](/url-to-text/)."
     },
     {
       "id": "tool",
       "title": "Paste HTML and convert it now",
-      "body": "The converter sits right above this text. Paste markup into the left panel, drop a saved .html file onto it, or switch to the URL mode and give it a public address — the Markdown appears in the right panel the moment you press Convert, with the elapsed time and the character count beside it. Copy it, download it as a .md file, or clear both panels and start over. Every line below explains what the conversion does with real markup, where it deliberately falls short, and what to check before you take the result somewhere else.",
+      "body": "Select HTML or file above. Choose a saved file or paste a fragment, press Convert to Markdown and compare the output with the source. You can change the input and convert again. Save the first result before trying a repair so you can compare the two files. The notes below cover details that are easy to lose when moving between formats.",
       "items": [
         {
           "title": "Paste or drop",
@@ -123,7 +123,7 @@
         },
         {
           "title": "Check before you take it",
-          "body": "The result opens as Markdown source with a safe rendered preview next to it, split so you can compare both without scrolling."
+          "body": "When the HTML to Markdown result opens, check the raw punctuation first. A single hash can appear as a smaller heading in Preview. Use the Markdown tab to decide which level the file contains. Render it once in its final destination before publishing."
         },
         {
           "title": "Nothing is uploaded",
@@ -135,7 +135,7 @@
         },
         {
           "title": "Nested tables and merged cells",
-          "body": "Markdown's table syntax is a flat grid: every row must carry the same number of columns, and no cell can contain another table. A layout table that nests tables inside cells, or spreads one record across several rows, or merges cells with colspan and rowspan, cannot survive that flattening intact — a two-column span becomes one ordinary cell and the grid comes out narrower than the screen showed. Plain data tables — one header row, one record per row — convert cleanly every time. If your source is a layout pretending to be a table, take the text with the plain-text extractor instead, or rebuild the table by hand from the rendered preview rather than repairing a broken grid."
+          "body": "A merged heading over two price columns looks clear in a browser. After an HTML to Markdown conversion it may be difficult to tell which figure belongs to which plan. Rebuild the header in a copy of the source, giving each column a unique name such as Basic monthly and Plus monthly. Convert that copy and count the separators in each row. Check a free plan, a plan with a price and an empty cell. An empty entry might mean the feature is unavailable, so keep it distinct from a zero price."
         },
         {
           "title": "Form controls, canvas and JavaScript-only pages",
@@ -147,7 +147,7 @@
         },
         {
           "title": "Large files and big documents",
-          "body": "A dropped file can run to 24 MB, which covers a book-length manuscript or a saved page with its markup intact, and the conversion itself stays fast because it is local string and DOM work with no round trip. Very large documents are easier to check in pieces: convert a chapter, read it, then the next, so a quirk on page forty is found where it happened rather than hunted in one enormous output. If a single file keeps stalling your editor rather than the tool, split it at its section boundaries — the tool takes a fragment as happily as a whole document."
+          "body": "For a large HTML to Markdown job, work at chapter boundaries. Copy a complete chapter with its title, any footnotes you need and the closing tags for the last table. Record the first and last sentence of each chunk before joining files. At the join, compare the end of one chapter with the beginning of the next. A repeated paragraph is easy to remove while you still know which two files overlap. A missing table row is harder to reconstruct later."
         },
         {
           "title": "Special characters come out escaped",
@@ -155,27 +155,27 @@
         },
         {
           "title": "Relative links and images",
-          "body": "A relative href like /pricing/ means nothing once the Markdown leaves its page, so links and image sources are resolved against the page's own address (or a base tag) when the tool knows it, and kept as absolute URLs in the output. Images keep their alt text, so a document converted with its images still describes them even where they are not displayed. Anchors that only point inside the same page are left as plain text, since a bare fragment links nowhere once the page is gone. If you paste a fragment copied out of source view, the relative links in it cannot be resolved and stay as they were — paste the whole page, or fix the few links by hand."
+          "body": "Supply the base address when converting HTML to Markdown from a fragment with relative links. In a full document, put the base element in the head. With its href set to https://example.org/manual/chapter/, a link to ../draft/ becomes https://example.org/manual/draft/. An image at ./panel.png stays under /manual/chapter/. Check the exclamation mark, the words Pattern sample in brackets and the address in parentheses. Those three details tell you the reference survived. An image still needs an accessible file at that address to appear. When the original base is unknown, use full addresses you have verified."
         },
         {
           "title": "Blockquotes, rules and the leftovers",
-          "body": "Blockquotes come back prefixed with > on every line, horizontal rules become ---, and figure captions keep their text as an ordinary paragraph. Definition lists, MathML and other exotic constructs fall back to their readable text content, which is usually the right outcome: the words arrive, the specialized wrapper does not. The reliable habit is the same for all of them — convert, glance at the rendered preview beside the source, and only then copy or download. The preview is the cheapest possible check, and it sits next to the output so nothing needs scrolling between them."
+          "body": "Blockquotes come back prefixed with > on every line, horizontal rules become ---, and figure captions keep their text as an ordinary paragraph. Definition lists, MathML and other exotic constructs fall back to their readable text content, which is usually the right outcome: the words arrive, the specialized wrapper does not. Compare the first line of a quotation with the last. If an attribution belongs outside the quote, make sure the line containing the speaker's name begins outside the quoted block in the file."
         },
         {
           "title": "What to try instead",
-          "body": "When a page defeats this tool, another one on this site is usually the right route. A public page that renders itself with JavaScript goes through the [URL to Markdown converter](/url-to-markdown/), which fetches the finished page rather than its source. A whole documentation site belongs in [Docs to Markdown](/docs-to-markdown/), which crawls the same-origin pages in batch. When you want the words without any syntax at all, the plain-text extractor strips the same noise and returns readable text. Keep this page for the case it is best at: HTML you already have, pasted or dropped, converted privately in one step."
+          "body": "For a public article, try the [URL to Markdown converter](/url-to-markdown/) with its individual address. A fetch can fail or return an incomplete article if the site requires interaction. For an authorized export, use HTML to Markdown here and check the saved source for a distinctive sentence before pasting it. See [Docs to Markdown](/docs-to-markdown/) for a documentation collection, or [URL to Text](/url-to-text/) for a reading copy of a public page."
         },
         {
           "title": "If the output is empty",
-          "body": "Empty output almost always means the paste had no visible content in it. If you copied from View page source on a page that builds itself with JavaScript, the source can be little more than an empty div with a root id — the text was never in that HTML. Save the page from the browser after it has rendered (Ctrl+S, then Webpage, HTML only) and drop that file in instead. A file that holds only scripts and styles converts to an empty result by design: the converter removes them rather than leaking code into your document."
+          "body": "If the HTML to Markdown output is empty, look for a visible sentence in the input. A document containing an empty root element and several scripts may rely on code to fill it after loading. On a site you control, open the article editor and export the populated article. Inspect the saved file in a text editor before you try again. If it still has no prose, make a small copy containing only one paragraph you have permission to use, enclosed in opening and closing paragraph tags. Convert it to isolate a problem with the larger source."
         },
         {
           "title": "If tables come out garbled",
-          "body": "A table that spreads one record over several rows, or merges cells with colspan and rowspan, cannot survive the flattening that Markdown's grid format requires: every row comes out with the same number of columns, and merged cells leave blanks. Plain data tables — one header row, one record per row — convert cleanly. For a layout pretending to be a table, take the text with the [URL to Text extractor](/url-to-text/) instead, or rebuild the table by hand from the rendered preview."
+          "body": "Compare the shortest row with the longest one. A long note containing a vertical bar can look like an extra field when you read the source. Check how the destination displays that cell before removing a character. For an embedded table, copy the smaller table into a separate document and put its heading above it. Retain the original page for reference if row positions carry meaning."
         },
         {
           "title": "If headings are missing",
-          "body": "Markdown headings come from real h1–h6 tags. A page that fakes its titles with a big bold div gives the converter nothing to mark up, so the text arrives with no # levels. Check the rendered preview: if a line looks like a title but carries no level, add the #'s after copying, or fix the snippet first. Heading levels are kept as the page used them — an h2 stays ##, whatever size it was on screen. If the whole page comes back as one undifferentiated run of text, the source probably wraps everything in divs; the sample action shows what a properly tagged document should look like."
+          "body": "To diagnose missing headings after converting HTML to Markdown, find the original title in the source. A large font on a div cannot tell an importer whether the line belongs at level two or three. In an editable copy, mark up the chapter title as h2 and the first subsection as h3. Convert again and look for two and three hashes respectively. An editor that automatically adds its own document title may require shifting the heading levels in the imported copy."
         },
         {
           "title": "Pasting from Word, Google Docs or an email",
@@ -207,7 +207,7 @@
     },
     {
       "question": "Where do I get plain text instead of Markdown?",
-      "answer": "Use the URL to Text tool. It applies the same stripping — no nav, no ads, no scripts — and hands back readable plain text with no Markdown syntax at all."
+      "answer": "For markup you already have, select Plain text in the converter above and run the conversion again. To start from a public address, use [URL to Text](/url-to-text/)."
     }
   ],
   "schema": {
